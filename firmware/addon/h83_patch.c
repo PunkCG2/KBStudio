@@ -8,13 +8,20 @@
 #include <stddef.h>
 
 #define LED_COUNT        92
-#define EE_BASE          1752   // last 296 bytes of the VIA macro area (macros keep 822..1751 = 930 bytes)
-#define EE_SIZE          296
-#define EE_BASE_V1       1760   // version 1 of the add-on stored 285 bytes here; migrated on first load
+#define EE_BASE          1736   // last 312 bytes of the VIA macro area (macros keep 822..1735 = 914 bytes)
+#define EE_SIZE          312
+#define EE_BASE_V2       1752   // version 2 stored 293 bytes here; migrated on first load
+#define EE_BASE_V1       1760   // version 1 stored 285 bytes here; migrated on first load
 #define MAGIC0 'H'
 #define MAGIC1 '8'
 #define MAGIC2 '3'
-#define STORE_VERSION 2
+#define STORE_VERSION 3
+#define LAYERS 4
+#define ROWS 6
+#define COLS 16
+#define NO_LED 255
+#define LEDS_PER_PASS 19           // the factory RGB task renders 19 LEDs per pass (5 passes for 92)
+#define PWM_BYTES_PER_DRIVER 192   // SNLED27351 PWM buffer size per driver chip
 
 // Factory indicators drawn by the vendor (rgb_matrix_indicators_advanced_kb, 0x08001930) in pure red (255,0,0).
 #define LED_CAPS  44   // Caps Lock on
@@ -33,6 +40,10 @@ extern volatile uint8_t last_hit_tracker_addr[];
 extern volatile uint8_t led_point_addr[];
 extern const uint8_t led_map_addr[];        // per LED: {driver index (bits 0-1), r offset, g offset, b offset}
 extern volatile uint8_t pwm_buf_addr[];     // driver PWM buffers, 192 bytes per driver
+extern const uint8_t led_matrix_addr[];     // g_led_config.matrix_co[6][16]: LED of each key, 255 = none
+extern volatile uint8_t layer_state_addr[];         // uint8 layer_state (momentary layers, e.g. Fn = bit 1 or 3)
+extern volatile uint8_t default_layer_state_addr[]; // uint8 default_layer_state (Win/Mac switch: bit 0 or bit 2)
+extern uint16_t dynamic_keymap_get_keycode(uint8_t layer, uint8_t row, uint8_t col); // bounds-checked, EEPROM cache
 
 #define HITS 8                     // LED_HITS_TO_REMEMBER in the factory build
 #define HIT_COUNT  (last_hit_tracker_addr[0])
@@ -55,12 +66,17 @@ typedef struct {
     // version 2:
     uint8_t ind_caps[4];  // mode (IND_*), h, s, v
     uint8_t ind_space[4];
+    // version 3: colour scheme while a layer above the base layer is active (Fn)
+    uint8_t layer_mode;           // 0 off, 1 on
+    uint8_t layer_dim;            // keys without a function on that layer: their colour x layer_dim/255 (0 = off)
+    uint8_t layer_hsv[LAYERS][3]; // colour of the keys that do something on each layer
 } store_t;
 #define STORE_V1_SIZE (9 + LED_COUNT * 3)
+#define STORE_V2_SIZE (STORE_V1_SIZE + 8)
 _Static_assert(sizeof(store_t) <= EE_SIZE, "store too big");
 
 static store_t  g_store;     // live copy (RAM); saved to EEPROM only on request
-static uint8_t  g_loaded;    // 0 until the EEPROM copy has been read (bss is zeroed at boot by crt0? see note)
+static uint8_t  g_loaded;    // 0 until the EEPROM copy has been read (PRAM is not zeroed at boot: see g_check)
 static uint32_t g_check;     // = ~address of g_store when g_loaded is valid (guards against stale RAM)
 
 // Note: PRAM is outside the firmware's .bss, so it is NOT zeroed at boot. g_check proves the values were set by us
@@ -76,15 +92,26 @@ static void default_indicators(void) {
     g_store.ind_space[0] = IND_FACTORY; g_store.ind_space[1] = 0; g_store.ind_space[2] = 255; g_store.ind_space[3] = 255;
 }
 
+static void default_layers(void) {
+    g_store.layer_mode = 0;
+    g_store.layer_dim = 40;
+    for (int l = 0; l < LAYERS; l++) { g_store.layer_hsv[l][0] = 128; g_store.layer_hsv[l][1] = 255; g_store.layer_hsv[l][2] = 255; } // cyan
+    g_store.layer_hsv[3][0] = 191; // Mac Fn: purple
+}
+
 static void load_once(void) {
     if (g_loaded == 1 && g_check == LOADED_TOKEN) return;
     eeprom_read_block(&g_store, (const void *)(uintptr_t)EE_BASE, sizeof(g_store));
     if (!header_ok(STORE_VERSION)) {
-        // Version 1 (colours and reaction only) lived 8 bytes higher: keep the user's colours, add default indicators.
-        eeprom_read_block(&g_store, (const void *)(uintptr_t)EE_BASE_V1, STORE_V1_SIZE);
-        if (header_ok(1)) {
+        // Older versions lived higher in the macro area: keep what they stored, add defaults for the rest.
+        eeprom_read_block(&g_store, (const void *)(uintptr_t)EE_BASE_V2, STORE_V2_SIZE);
+        if (header_ok(2)) {
+            g_store.version = STORE_VERSION;
+            default_layers();
+        } else if (eeprom_read_block(&g_store, (const void *)(uintptr_t)EE_BASE_V1, STORE_V1_SIZE), header_ok(1)) {
             g_store.version = STORE_VERSION;
             default_indicators();
+            default_layers();
         } else {
             // Nothing valid stored (first start, macro reset or EEPROM reset): per-key off, every key white.
             g_store.magic[0] = MAGIC0; g_store.magic[1] = MAGIC1; g_store.magic[2] = MAGIC2;
@@ -93,8 +120,10 @@ static void load_once(void) {
             g_store.react_mode = 0; g_store.react_h = 0; g_store.react_s = 0; g_store.react_speed = 128;
             for (int i = 0; i < LED_COUNT; i++) { g_store.hsv[i][0] = 0; g_store.hsv[i][1] = 0; g_store.hsv[i][2] = 255; }
             default_indicators();
+            default_layers();
         }
     }
+    if (g_store.layer_mode > 1) g_store.layer_mode = 0;
     if (g_store.ind_caps[0] > IND_HIDDEN) g_store.ind_caps[0] = IND_FACTORY;
     if (g_store.ind_space[0] > IND_HIDDEN) g_store.ind_space[0] = IND_FACTORY;
     g_loaded = 1;
@@ -145,7 +174,7 @@ static uint8_t distance(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2) {
 // Reads back what the LED driver holds for one LED (the colour last set this frame).
 static void read_led(uint8_t led, uint8_t rgb[3]) {
     const uint8_t *m = &led_map_addr[led * 4];
-    volatile uint8_t *buf = pwm_buf_addr + (m[0] & 3) * 192;
+    volatile uint8_t *buf = pwm_buf_addr + (m[0] & 3) * PWM_BYTES_PER_DRIVER;
     rgb[0] = buf[m[1]]; rgb[1] = buf[m[2]]; rgb[2] = buf[m[3]];
 }
 
@@ -167,14 +196,42 @@ static void restyle(uint8_t led, const uint8_t before[3], const uint8_t cfg[4]) 
     }
 }
 
+// Highest active layer, or -1 when only the base layer (Win/Mac switch) is active.
+static int overlay_layer(void) {
+    uint8_t base = default_layer_state_addr[0], all = (uint8_t)(layer_state_addr[0] | base);
+    int top = -1, low = -1;
+    for (int l = LAYERS - 1; l >= 0; l--) if (all & (1u << l)) { top = l; break; }
+    for (int l = 0; l < LAYERS; l++) if (base & (1u << l)) { low = l; break; }
+    return top > low ? top : -1;
+}
+
+// While Fn (or any layer above the base) is held: keys that do something on that layer take the layer colour,
+// the others are dimmed. Only this pass's LEDs are touched; the factory indicators still draw afterwards.
+static void paint_layer(int layer, uint8_t first, uint8_t last) {
+    uint8_t global_v = rgb_matrix_config_addr[3];
+    uint8_t r, g, b, cur[3];
+    hsv_to_rgb(g_store.layer_hsv[layer][0], g_store.layer_hsv[layer][1], scale8(g_store.layer_hsv[layer][2], global_v), &r, &g, &b);
+    for (uint8_t led = first; led < last; led++) { // dim everything first (side LEDs have no key)
+        read_led(led, cur);
+        led_set_color(led, scale8(cur[0], g_store.layer_dim), scale8(cur[1], g_store.layer_dim), scale8(cur[2], g_store.layer_dim));
+    }
+    for (uint8_t row = 0; row < ROWS; row++)
+        for (uint8_t col = 0; col < COLS; col++) {
+            uint8_t led = led_matrix_addr[row * COLS + col];
+            if (led == NO_LED || led < first || led >= last) continue;
+            uint16_t kc = dynamic_keymap_get_keycode((uint8_t)layer, row, col);
+            if (kc > 1) led_set_color(led, r, g, b); // 0 = KC_NO, 1 = KC_TRNS: no function of its own on this layer
+        }
+}
+
 // Hook 2: called where the firmware would call indicators_advanced(params) after rendering an effect.
 __attribute__((section(".h83_entry.paint"), used))
 void h83_paint(void *params) {
     load_once();
     // The firmware renders in passes of 19 LEDs; params[0] is the pass number (1..5), exactly as indicators_advanced reads it.
     // Painting only this pass's LEDs keeps the factory indicators (drawn per pass) visible.
-    uint8_t top = (uint8_t)(((const uint8_t *)params)[0] * 19);
-    uint8_t first = (uint8_t)(top - 19);
+    uint8_t top = (uint8_t)(((const uint8_t *)params)[0] * LEDS_PER_PASS);
+    uint8_t first = (uint8_t)(top - LEDS_PER_PASS);
     uint8_t last = top > LED_COUNT ? LED_COUNT : top;
     if (g_store.enabled) {
         uint8_t global_v = rgb_matrix_config_addr[3];
@@ -220,6 +277,10 @@ void h83_paint(void *params) {
             led_set_color(i, r, g, b);
         }
     }
+    if (g_store.layer_mode) {
+        int layer = overlay_layer();
+        if (layer >= 0) paint_layer(layer, first, last);
+    }
     uint8_t before_caps[3], before_space[3];
     read_led(LED_CAPS, before_caps);
     read_led(LED_SPACE, before_space);
@@ -229,14 +290,16 @@ void h83_paint(void *params) {
 }
 
 // Protocol on VIA custom channel 0 (same layout as the H83 Studio firmware, plus ENABLE):
-//   get 0x01 INFO   -> [protocol 1, LED count, enabled, kind 'F' (factory patch), macro bytes hi, lo]
+//   get 0x01 INFO   -> [STORE_VERSION, LED count, enabled, kind 'F' (factory patch), macro bytes hi, lo]
 //   get 0x02 COLORS [start, count<=9] -> [start, count, h,s,v ...]
 //   set 0x02 COLORS [start, count<=9, h,s,v ...]   (live)
 //   set 0x03 FILL   [h, s, v]                       (live)
 //   set 0x04 ENABLE [0|1]                           (live)
 //   get/set 0x05 REACTION [mode 0-3, h, s, speed]   (live)
 //   get/set 0x06 INDICATORS [caps mode,h,s,v, space mode,h,s,v]  (live; mode 0 factory red, 1 colour, 2 hidden)
-//   get 0x7E PEEK [address (4 bytes, little endian), count] -> [.., count, bytes]  (SRAM only, diagnostics)
+//   get/set 0x07 LAYERS [mode, dim, h,s,v x 4 layers]          (live)
+//   get 0x08 STATE  -> [layer_state, default_layer_state]     (Win/Mac switch and held layers)
+//   get 0x7E PEEK [address (4 bytes, little endian), count] -> [.., count, bytes]  (SRAM only; only with -DH83_DIAG)
 //   set 0x7F BOOTLOADER ['B','O','O','T']
 //   save            -> writes the colours and the enable flag to EEPROM
 #define ID_CUSTOM_SET 0x07
@@ -244,7 +307,19 @@ void h83_paint(void *params) {
 #define ID_CUSTOM_SAVE 0x09
 #define ID_UNHANDLED 0xFF
 #define MAX_PER_PACKET 9
-#define MACRO_BYTES (EE_BASE - 822)
+#define MACRO_BASE 822          // VIA macro area starts here in the factory EEPROM layout
+// Value ids on VIA custom channel 0 (same numbers as PerKeyValue in the app)
+#define PK_INFO       0x01
+#define PK_COLORS     0x02
+#define PK_FILL       0x03
+#define PK_ENABLE     0x04
+#define PK_REACTION   0x05
+#define PK_INDICATORS 0x06
+#define PK_LAYERS     0x07
+#define PK_STATE      0x08
+#define PK_PEEK       0x7E
+#define PK_BOOT       0x7F
+#define MACRO_BYTES (EE_BASE - MACRO_BASE)
 
 __attribute__((section(".h83_entry.via"), used))
 void h83_via(uint8_t *data, uint8_t length) {
@@ -258,20 +333,32 @@ void h83_via(uint8_t *data, uint8_t length) {
     load_once();
 
     if (command == ID_CUSTOM_GET) {
-        if (value == 0x01 && room >= 6) {
+        if (value == PK_INFO && room >= 6) {
             d[0] = STORE_VERSION; d[1] = LED_COUNT; d[2] = g_store.enabled; d[3] = 'F';
             d[4] = (uint8_t)(MACRO_BYTES >> 8); d[5] = (uint8_t)(MACRO_BYTES & 0xFF);
             return;
         }
-        if (value == 0x05 && room >= 4) {
+        if (value == PK_REACTION && room >= 4) {
             d[0] = g_store.react_mode; d[1] = g_store.react_h; d[2] = g_store.react_s; d[3] = g_store.react_speed;
             return;
         }
-        if (value == 0x06 && room >= 8) {
+        if (value == PK_INDICATORS && room >= 8) {
             for (int i = 0; i < 4; i++) { d[i] = g_store.ind_caps[i]; d[4 + i] = g_store.ind_space[i]; }
             return;
         }
-        if (value == 0x7E && room >= 5) {
+        if (value == PK_LAYERS && room >= 2 + LAYERS * 3) {
+            d[0] = g_store.layer_mode; d[1] = g_store.layer_dim;
+            for (int i = 0; i < LAYERS * 3; i++) d[2 + i] = g_store.layer_hsv[i / 3][i % 3];
+            return;
+        }
+        if (value == PK_STATE && room >= 2) {
+            d[0] = layer_state_addr[0]; d[1] = default_layer_state_addr[0];
+            return;
+        }
+#ifdef H83_DIAG
+        // Diagnostics only (build with -DH83_DIAG): reads SRAM, which includes key and wireless state, so normal
+        // images leave it out and any program with HID access cannot dump the keyboard's memory.
+        if (value == PK_PEEK && room >= 5) {
             uint32_t addr = (uint32_t)d[0] | ((uint32_t)d[1] << 8) | ((uint32_t)d[2] << 16) | ((uint32_t)d[3] << 24);
             uint8_t count = d[4];
             if (count > room - 5) count = (uint8_t)(room - 5);
@@ -280,7 +367,8 @@ void h83_via(uint8_t *data, uint8_t length) {
             for (uint8_t i = 0; i < count; i++) d[5 + i] = src[i];
             return;
         }
-        if (value == 0x02 && room >= 2) {
+#endif
+        if (value == PK_COLORS && room >= 2) {
             uint8_t start = d[0], count = d[1];
             if (count > MAX_PER_PACKET) count = MAX_PER_PACKET;
             if (start >= LED_COUNT) count = 0;
@@ -295,7 +383,7 @@ void h83_via(uint8_t *data, uint8_t length) {
             return;
         }
     } else if (command == ID_CUSTOM_SET) {
-        if (value == 0x02 && room >= 2) {
+        if (value == PK_COLORS && room >= 2) {
             uint8_t start = d[0], count = d[1];
             if (count > MAX_PER_PACKET || start >= LED_COUNT || start + count > LED_COUNT || 2 + count * 3 > room) {
                 data[0] = ID_UNHANDLED; return; // malformed: refuse, change nothing
@@ -307,25 +395,31 @@ void h83_via(uint8_t *data, uint8_t length) {
             }
             return;
         }
-        if (value == 0x03 && room >= 3) {
+        if (value == PK_FILL && room >= 3) {
             for (int i = 0; i < LED_COUNT; i++) { g_store.hsv[i][0] = d[0]; g_store.hsv[i][1] = d[1]; g_store.hsv[i][2] = d[2]; }
             return;
         }
-        if (value == 0x04 && room >= 1) {
+        if (value == PK_ENABLE && room >= 1) {
             g_store.enabled = d[0] ? 1 : 0;
             return;
         }
-        if (value == 0x05 && room >= 4) {
+        if (value == PK_REACTION && room >= 4) {
             if (d[0] > 3) { data[0] = ID_UNHANDLED; return; }
             g_store.react_mode = d[0]; g_store.react_h = d[1]; g_store.react_s = d[2]; g_store.react_speed = d[3];
             return;
         }
-        if (value == 0x06 && room >= 8) {
+        if (value == PK_INDICATORS && room >= 8) {
             if (d[0] > IND_HIDDEN || d[4] > IND_HIDDEN) { data[0] = ID_UNHANDLED; return; }
             for (int i = 0; i < 4; i++) { g_store.ind_caps[i] = d[i]; g_store.ind_space[i] = d[4 + i]; }
             return;
         }
-        if (value == 0x7F && room >= 4 && d[0] == 'B' && d[1] == 'O' && d[2] == 'O' && d[3] == 'T') {
+        if (value == PK_LAYERS && room >= 2 + LAYERS * 3) {
+            if (d[0] > 1) { data[0] = ID_UNHANDLED; return; }
+            g_store.layer_mode = d[0]; g_store.layer_dim = d[1];
+            for (int i = 0; i < LAYERS * 3; i++) g_store.layer_hsv[i / 3][i % 3] = d[2 + i];
+            return;
+        }
+        if (value == PK_BOOT && room >= 4 && d[0] == 'B' && d[1] == 'O' && d[2] == 'O' && d[3] == 'T') {
             bootloader_jump();
             return;
         }

@@ -10,6 +10,13 @@ volatile uint8_t led_point_addr[92 * 2];
 const uint8_t led_map_addr[92 * 4] = { // two drivers, 46 LEDs each, distinct offsets like the real table
     0, 0, 64, 128, 0, 1, 65, 129, 0, 2, 66, 130, 0, 3, 67, 131, 0, 4, 68, 132, 0, 5, 69, 133, 0, 6, 70, 134, 0, 7, 71, 135, 0, 8, 72, 136, 0, 9, 73, 137, 0, 10, 74, 138, 0, 11, 75, 139, 0, 12, 76, 140, 0, 13, 77, 141, 0, 14, 78, 142, 0, 15, 79, 143, 0, 16, 80, 144, 0, 17, 81, 145, 0, 18, 82, 146, 0, 19, 83, 147, 0, 20, 84, 148, 0, 21, 85, 149, 0, 22, 86, 150, 0, 23, 87, 151, 0, 24, 88, 152, 0, 25, 89, 153, 0, 26, 90, 154, 0, 27, 91, 155, 0, 28, 92, 156, 0, 29, 93, 157, 0, 30, 94, 158, 0, 31, 95, 159, 0, 32, 96, 160, 0, 33, 97, 161, 0, 34, 98, 162, 0, 35, 99, 163, 0, 36, 100, 164, 0, 37, 101, 165, 0, 38, 102, 166, 0, 39, 103, 167, 0, 40, 104, 168, 0, 41, 105, 169, 0, 42, 106, 170, 0, 43, 107, 171, 0, 44, 108, 172, 0, 45, 109, 173, 1, 0, 64, 128, 1, 1, 65, 129, 1, 2, 66, 130, 1, 3, 67, 131, 1, 4, 68, 132, 1, 5, 69, 133, 1, 6, 70, 134, 1, 7, 71, 135, 1, 8, 72, 136, 1, 9, 73, 137, 1, 10, 74, 138, 1, 11, 75, 139, 1, 12, 76, 140, 1, 13, 77, 141, 1, 14, 78, 142, 1, 15, 79, 143, 1, 16, 80, 144, 1, 17, 81, 145, 1, 18, 82, 146, 1, 19, 83, 147, 1, 20, 84, 148, 1, 21, 85, 149, 1, 22, 86, 150, 1, 23, 87, 151, 1, 24, 88, 152, 1, 25, 89, 153, 1, 26, 90, 154, 1, 27, 91, 155, 1, 28, 92, 156, 1, 29, 93, 157, 1, 30, 94, 158, 1, 31, 95, 159, 1, 32, 96, 160, 1, 33, 97, 161, 1, 34, 98, 162, 1, 35, 99, 163, 1, 36, 100, 164, 1, 37, 101, 165, 1, 38, 102, 166, 1, 39, 103, 167, 1, 40, 104, 168, 1, 41, 105, 169, 1, 42, 106, 170, 1, 43, 107, 171, 1, 44, 108, 172, 1, 45, 109, 173 };
 volatile uint8_t pwm_buf_addr[2 * 192];
+const uint8_t led_matrix_addr[96] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 255, 255, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 255, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 255, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 255, 56, 255, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 255, 255, 69, 70, 71, 72, 73, 74, 255, 255, 75, 255, 255, 255, 76, 77, 78, 255, 79, 80, 81 };
+volatile uint8_t layer_state_addr[1], default_layer_state_addr[1];
+static uint16_t keymap[4][6][16];
+uint16_t dynamic_keymap_get_keycode(uint8_t layer, uint8_t row, uint8_t col) {
+    if (layer > 3 || row > 5 || col > 15) { printf("FAIL keymap index\n"); exit(1); }
+    return keymap[layer][row][col];
+}
 static int caps_on, space_state; // fake factory indicator state: space 0 none, 1 red (charging), 2 black (blink off)
 static uint8_t eeprom[2048];
 static uint8_t leds[92][3];
@@ -63,7 +70,7 @@ int main(void) {
 
     uint8_t out[32];
     via(0x08, 0x01, NULL, 0, out);
-    CHECK(out[0] == 0x08 && out[3] == 2 && out[4] == 92 && out[5] == 0 && out[6] == 'F' && (out[7] << 8 | out[8]) == 930, "INFO: version 2, 92 LEDs, off, factory kind, 930 macro bytes");
+    CHECK(out[0] == 0x08 && out[3] == 3 && out[4] == 92 && out[5] == 0 && out[6] == 'F' && (out[7] << 8 | out[8]) == 914, "INFO: version 3, 92 LEDs, off, factory kind, 914 macro bytes");
 
     frame();
     CHECK(set_calls == 0 && indicator_calls == 5, "disabled: paints nothing, indicators still run every pass");
@@ -158,19 +165,71 @@ int main(void) {
     uint8_t peek2[] = {0xFE, 0x6F, 0x00, 0x20, 8};
     via(0x08, 0x7E, peek2, 5, out);
     CHECK(out[0] == 0xFF, "PEEK crossing the end of SRAM rejected");
+    // Layer scheme: Win base (layer 0), Fn held -> layer 1. Keys with a function on layer 1 take its colour.
+    default_layer_state_addr[0] = 0x01;
+    for (int c = 1; c <= 12; c++) keymap[1][0][c] = 0x00A0 + c; // F-row media keys on layer 1
+    keymap[1][0][0] = 0x7C03;                                   // Esc: QK_CLEAR_EEPROM
+    keymap[1][1][1] = 1;                                        // KC_TRNS: no function of its own
+    uint8_t layers[] = {1, 0, 128, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0}; // on, others off, layer 0 cyan..
+    layers[2 + 3 * 1] = 85; layers[3 + 3 * 1] = 255; layers[4 + 3 * 1] = 255; // layer 1 green
+    via(0x07, 0x07, layers, sizeof layers, out);
+    CHECK(out[0] == 0x07, "LAYERS accepted");
+    frame();
+    CHECK(leds[1][2] > 240 && leds[1][1] < 10, "no layer held: per-key colours as usual");
+    layer_state_addr[0] = 0x02; frame();
+    CHECK(leds[1][1] > 240 && leds[1][0] < 10 && leds[0][1] > 240, "Fn held: assigned keys green");
+    CHECK(leds[15][0] == 0 && leds[15][1] == 0 && leds[15][2] == 0, "Fn held: KC_TRNS key off (dim 0)");
+    CHECK(leds[85][2] == 0, "Fn held: side LEDs dimmed too");
+    caps_on = 1; frame();
+    CHECK(leds[44][1] > 190 && leds[44][0] < 10, "Fn held: Caps Lock indicator still drawn on top (custom green)");
+    caps_on = 0;
+    layers[1] = 128; via(0x07, 0x07, layers, sizeof layers, out); frame();
+    CHECK(leds[15][2] > 100 && leds[15][2] < 140, "dim 128: unassigned keys at half their colour");
+    via(0x08, 0x08, NULL, 0, out);
+    CHECK(out[3] == 0x02 && out[4] == 0x01, "STATE: layer_state and default_layer_state");
+    default_layer_state_addr[0] = 0x04; layer_state_addr[0] = 0; frame();
+    CHECK(leds[1][2] > 240, "Mac base alone: no overlay");
+    layer_state_addr[0] = 0x08; frame();
+    CHECK(leds[1][2] > 240 || leds[1][0] < 250, "Mac Fn (layer 3, empty keymap): keys dimmed, no crash");
+    CHECK(leds[1][2] < 140, "Mac Fn: unassigned keys dimmed");
+    layer_state_addr[0] = 0; default_layer_state_addr[0] = 0x01;
+    uint8_t badl[14] = {2};
+    via(0x07, 0x07, badl, sizeof badl, out);
+    CHECK(out[0] == 0xFF, "LAYERS invalid mode rejected");
+    via(0x08, 0x07, NULL, 0, out);
+    CHECK(out[3] == 1 && out[4] == 128 && out[8] == 85, "LAYERS round trip");
     uint8_t wave2[] = {3, 85, 255, 128};
     via(0x07, 0x05, wave2, 4, out);
 
     // Save and reload
     via(0x09, 0x00, NULL, 0, out);
-    CHECK(memcmp(eeprom + 1752, "H83", 3) == 0 && eeprom[1755] == 2 && eeprom[1756] == 1 && eeprom[1757] == 3, "SAVE: header v2, enabled and wave reaction at EEPROM 1752");
-    CHECK(eeprom[1751] == 0xAB && 1752 + sizeof(store_t) <= 2048, "SAVE: nothing written below 1752, store fits in the EEPROM");
+    CHECK(memcmp(eeprom + 1736, "H83", 3) == 0 && eeprom[1739] == 3 && eeprom[1740] == 1 && eeprom[1741] == 3, "SAVE: header v3, enabled and wave reaction at EEPROM 1736");
+    CHECK(eeprom[1735] == 0xAB && 1736 + sizeof(store_t) <= 2048, "SAVE: nothing written below 1736, store fits in the EEPROM");
     g_loaded = 0;
     memset(&g_store, 0, sizeof g_store);
     via(0x08, 0x05, NULL, 0, out);
     CHECK(out[3] == 3 && out[4] == 85 && out[6] == 128, "reload from EEPROM keeps the reaction");
     via(0x08, 0x06, NULL, 0, out);
     CHECK(out[3] == 1 && out[8] == 213, "reload from EEPROM keeps the indicators");
+    via(0x08, 0x07, NULL, 0, out);
+    CHECK(out[3] == 1 && out[4] == 128 && out[8] == 85, "reload from EEPROM keeps the layer scheme");
+
+    // Migration from version 2 (293 bytes at 1752)
+    memset(eeprom, 0, sizeof eeprom);
+    uint8_t v2[9 + 92 * 3 + 8] = {'H', '8', '3', 2, 1, 3, 40, 50, 60};
+    for (int i = 0; i < 92; i++) { v2[9 + i * 3] = (uint8_t)(i + 1); v2[10 + i * 3] = 77; v2[11 + i * 3] = 88; }
+    uint8_t v2ind[8] = {1, 85, 255, 200, 2, 0, 0, 0};
+    memcpy(v2 + 9 + 92 * 3, v2ind, 8);
+    memcpy(eeprom + 1752, v2, sizeof v2);
+    g_loaded = 0;
+    via(0x08, 0x01, NULL, 0, out);
+    CHECK(out[3] == 3 && out[5] == 1, "v2 store migrated: enabled flag kept");
+    via(0x08, 0x02, q, 2, out);
+    CHECK(out[5] == 5 && out[6] == 77 && out[7] == 88, "v2 store migrated: colours kept");
+    via(0x08, 0x06, NULL, 0, out);
+    CHECK(out[3] == 1 && out[4] == 85 && out[7] == 2, "v2 store migrated: indicators kept");
+    via(0x08, 0x07, NULL, 0, out);
+    CHECK(out[3] == 0 && out[4] == 40, "v2 store migrated: layer scheme off by default");
 
     // Migration from version 1 (285 bytes at 1760)
     memset(eeprom, 0, sizeof eeprom);
@@ -179,7 +238,7 @@ int main(void) {
     memcpy(eeprom + 1760, v1, sizeof v1);
     g_loaded = 0;
     via(0x08, 0x01, NULL, 0, out);
-    CHECK(out[3] == 2 && out[5] == 1, "v1 store migrated: enabled flag kept");
+    CHECK(out[3] == 3 && out[5] == 1, "v1 store migrated: enabled flag kept");
     uint8_t q2[] = {50, 2};
     via(0x08, 0x02, q2, 2, out);
     CHECK(out[5] == 50 && out[6] == 200 && out[7] == 100 && out[8] == 51, "v1 store migrated: colours kept");
