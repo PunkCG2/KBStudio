@@ -1,0 +1,39 @@
+﻿<UserControl x:Class="H83Studio.App.Controls.Ak992ColorsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:H83Studio.App.Controls"
+             xmlns:l="clr-namespace:H83Studio.App">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="8">
+            <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
+                <TextBlock Text="{l:Tr 'Grupo:', 'Group:'}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <StackPanel x:Name="GroupButtons" Orientation="Horizontal" />
+            </StackPanel>
+            <Border x:Name="ModeBanner" CornerRadius="6" Padding="12,8" Margin="0,0,0,10" Background="{DynamicResource BannerBrush}">
+                <DockPanel>
+                    <Button x:Name="ModeButton" DockPanel.Dock="Right" Click="ModeButton_Click" Margin="12,0,0,0" />
+                    <TextBlock x:Name="ModeText" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+            <TextBlock TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,10"
+                       Text="{l:Tr 'Haz clic en teclas para seleccionarlas (otro clic las quita) y elige un color: se aplica al momento a las seleccionadas. Al seleccionar una sola tecla, el selector muestra su color.', 'Click keys to select them (click again to deselect) and choose a color: it is applied immediately to the selected keys. When a single key is selected, the picker shows its color.'}" />
+
+            <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Center" MaxHeight="380">
+                <c:KeyboardView x:Name="Keyboard" ShowEncoderButtons="False" />
+            </Viewbox>
+
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                <c:RgbPicker x:Name="ColorPicker" Width="280" VerticalAlignment="Top" />
+                <StackPanel Margin="20,0,0,0" VerticalAlignment="Top">
+                    <TextBlock Text="{l:Tr 'Rápidos', 'Quick'}" Opacity="0.75" Margin="0,0,0,4" />
+                    <WrapPanel x:Name="Swatches" Width="180" />
+                </StackPanel>
+                <StackPanel Margin="24,0,0,0" VerticalAlignment="Top">
+                    <TextBlock x:Name="SelectionText" Opacity="0.85" Margin="0,0,0,8" Text="{l:Tr 'Ninguna tecla seleccionada.', 'No keys selected.'}" />
+                    <TextBlock Opacity="0.7" TextWrapping="Wrap" MaxWidth="260"
+                               Text="{l:Tr 'Clic derecho en una tecla: seleccionar todas, ninguna, invertir, las del mismo color o apagar las seleccionadas.', 'Right click a key: select all, none, invert, those with the same color, or turn off the selected ones.'}" />
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

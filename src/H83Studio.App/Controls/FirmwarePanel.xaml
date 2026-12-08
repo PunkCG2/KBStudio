@@ -1,0 +1,106 @@
+﻿<UserControl x:Class="H83Studio.App.Controls.FirmwarePanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:H83Studio.App">
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="380" />
+            <ColumnDefinition Width="20" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Device status and actions -->
+        <DockPanel Grid.Column="0">
+            <Border DockPanel.Dock="Top" Background="{DynamicResource PanelBrush}" CornerRadius="8" Padding="14">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse x:Name="ModeDot" Width="12" Height="12" Fill="Gray" Margin="0,0,10,0" VerticalAlignment="Center" />
+                        <TextBlock x:Name="ModeTitle" FontSize="16" FontWeight="SemiBold" Text="{l:Tr 'Buscando…', 'Searching…'}" />
+                    </StackPanel>
+                    <TextBlock x:Name="ModeText" TextWrapping="Wrap" Opacity="0.8" Margin="0,6,0,0" />
+                    <TextBlock x:Name="ChipText" FontFamily="Consolas" Opacity="0.7" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="Collapsed" />
+
+                    <Border x:Name="IncompletePanel" Visibility="Collapsed" Background="#40E53935" BorderBrush="#FFE53935" BorderThickness="1"
+                            CornerRadius="6" Padding="10" Margin="0,12,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr '⚠ Escritura incompleta — NO desconectes el teclado', '⚠ Incomplete write — do NOT unplug the keyboard'}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock x:Name="IncompleteText" TextWrapping="Wrap" Margin="0,6,0,8" Opacity="0.9" />
+                            <Button x:Name="RetryButton" Content="{l:Tr 'Reintentar la escritura', 'Retry the write'}" Click="Retry_Click" HorizontalAlignment="Stretch" />
+                            <Button x:Name="RestoreButton" Content="{l:Tr 'Restaurar la copia anterior', 'Restore the previous copy'}" Click="Restore_Click" HorizontalAlignment="Stretch" Margin="0,6,0,0" />
+                            <Button x:Name="CheckJournalButton" Content="{l:Tr 'Comprobar la memoria y descartar el aviso', 'Check the memory and dismiss the warning'}" Click="CheckJournal_Click" HorizontalAlignment="Stretch" Margin="0,6,0,0"
+                                    ToolTip="{l:Tr 'Lee la memoria del teclado; si contiene completo el firmware nuevo o la copia anterior, el aviso se descarta.', 'Reads the keyboard memory; if it holds the complete new firmware or the previous copy, the warning is dismissed.'}" />
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Margin="0,12,0,0">
+                        <Button x:Name="EnterBootloaderButton" Content="{l:Tr 'Entrar en modo de carga', 'Enter bootloader mode'}" Click="EnterBootloader_Click" HorizontalAlignment="Stretch"
+                                ToolTip="{l:Tr 'Guarda un respaldo de la configuración y reinicia el teclado en su bootloader para leer o escribir el firmware.', 'Saves a backup of the configuration and restarts the keyboard into its bootloader to read or write the firmware.'}" />
+                        <Button x:Name="InstallDriverButton" Content="{l:Tr 'Instalar driver del modo de carga', 'Install bootloader mode driver'}" Click="InstallDriver_Click" HorizontalAlignment="Stretch" Margin="0,6,0,0"
+                                ToolTip="{l:Tr 'Instala el driver WinUSB oficial de WestberryTech (firmado por Microsoft). Pide permisos de administrador.', 'Installs the official WestberryTech WinUSB driver (signed by Microsoft). Asks for administrator permission.'}" />
+                        <Button x:Name="ReadFirmwareButton" Content="{l:Tr 'Leer firmware del teclado', 'Read keyboard firmware'}" Click="ReadFirmware_Click" HorizontalAlignment="Stretch" Margin="0,6,0,0"
+                                ToolTip="{l:Tr 'Lee dos veces la memoria del teclado, comprueba que coinciden y guarda la copia en la lista.', 'Reads the keyboard memory twice, checks that both reads match and saves the copy to the list.'}" />
+                        <Button x:Name="ExitBootloaderButton" Content="{l:Tr 'Salir del modo de carga', 'Exit bootloader mode'}" Click="ExitBootloader_Click" HorizontalAlignment="Stretch" Margin="0,6,0,0"
+                                ToolTip="{l:Tr 'Reinicia el teclado con el firmware que tiene grabado.', 'Restarts the keyboard with the firmware it has installed.'}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <StackPanel DockPanel.Dock="Top" Margin="0,12,0,0">
+                <ProgressBar x:Name="Progress" Height="8" Maximum="1" />
+                <TextBlock x:Name="ProgressText" Margin="0,4,0,0" Opacity="0.8" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <TextBox x:Name="LogBox" Margin="0,10,0,0" IsReadOnly="True" FontFamily="Consolas" FontSize="11" TextWrapping="Wrap"
+                     VerticalScrollBarVisibility="Auto" Background="{DynamicResource PanelDeepBrush}" />
+        </DockPanel>
+
+        <!-- Stored firmware -->
+        <DockPanel Grid.Column="2">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="{l:Tr 'Importar firmware…', 'Import firmware…'}" Click="Import_Click" ToolTip="{l:Tr 'Añade un archivo .bin o .hex y comprueba si es compatible', 'Adds a .bin or .hex file and checks whether it is compatible'}" />
+                    <Button Margin="6,0,0,0" Click="OpenFolder_Click" ToolTip="{l:Tr 'Abrir la carpeta de firmwares', 'Open the firmware folder'}" Padding="8,4">
+                        <TextBlock Text="&#xE838;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" />
+                    </Button>
+                </StackPanel>
+                <TextBlock Text="{l:Tr 'Firmwares guardados', 'Saved firmware'}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock DockPanel.Dock="Bottom" Opacity="0.6" TextWrapping="Wrap" Margin="0,10,0,0"
+                       Text="{l:Tr 'Escribir firmware reemplaza el programa del teclado. El modo de carga está grabado de fábrica en el chip: si el firmware funciona se entra con Fn + B o desde la app; si no arranca, mantén Esc al enchufar el cable o, como último recurso, puentea el contacto BOOT que hay bajo la barra espaciadora (quitando solo esa tecla) mientras lo enchufas.', 'Writing firmware replaces the keyboard program. Bootloader mode is factory-programmed into the chip: if the firmware works, enter it with Fn + B or from the app; if it does not start, hold Esc while plugging in the cable or, as a last resort, bridge the BOOT pad under the space bar (removing only that key) while you plug it in.'}" />
+            <Grid>
+                <TextBlock x:Name="EmptyText" Opacity="0.6" Margin="4,8" TextWrapping="Wrap"
+                           Text="{l:Tr 'No hay firmwares guardados. Entra en modo de carga y pulsa «Leer firmware del teclado» para guardar el actual, o importa un archivo.', 'No firmware saved. Enter bootloader mode and click &quot;Read keyboard firmware&quot; to save the current one, or import a file.'}" />
+                <ListBox x:Name="FirmwareList" ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch" Background="Transparent" BorderThickness="0">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="4,6">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="{l:Tr 'Detalles', 'Details'}" Tag="{Binding}" Click="Details_Click" />
+                                    <Button Content="{l:Tr 'Escribir en el teclado', 'Write to keyboard'}" Margin="6,0,0,0" Tag="{Binding}" Click="Flash_Click" />
+                                    <Button Margin="6,0,0,0" Tag="{Binding}" Click="Rename_Click" ToolTip="{l:Tr 'Renombrar', 'Rename'}" Padding="8,4">
+                                        <TextBlock Text="&#xE8AC;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                                    </Button>
+                                    <Button Margin="6,0,0,0" Tag="{Binding}" Click="Export_Click" ToolTip="{l:Tr 'Guardar una copia como archivo…', 'Save a copy as a file…'}" Padding="8,4">
+                                        <TextBlock Text="&#xE74E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                                    </Button>
+                                    <Button Margin="6,0,0,0" Tag="{Binding}" Click="Delete_Click" ToolTip="{l:Tr 'Eliminar', 'Delete'}" Padding="8,4">
+                                        <TextBlock Text="&#xE74D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                                    </Button>
+                                </StackPanel>
+                                <StackPanel VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" MaxWidth="300" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                                        <Border Margin="8,0,0,0" CornerRadius="4" Padding="6,1" Background="{Binding VerdictColor}" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Verdict}" FontSize="11" Foreground="White" />
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Details}" Opacity="0.7" />
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </DockPanel>
+    </Grid>
+</UserControl>

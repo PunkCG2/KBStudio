@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\h83pro.json" LogicalName="H83Studio.Core.h83pro.json" />
+    <EmbeddedResource Include="Resources\keycodes.json" LogicalName="H83Studio.Core.keycodes.json" />
+  </ItemGroup>
+
+</Project>

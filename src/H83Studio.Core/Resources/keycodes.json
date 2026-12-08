@@ -1,0 +1,3392 @@
+{
+ "menus": [
+  {
+   "id": "basic",
+   "label": "Basic",
+   "keycodes": [
+    {
+     "name": "",
+     "code": "KC_NO",
+     "title": "Nothing",
+     "shortName": null,
+     "value": 0
+    },
+    {
+     "name": "▽",
+     "code": "KC_TRNS",
+     "title": "Pass-through",
+     "shortName": null,
+     "value": 1
+    },
+    {
+     "name": "Esc",
+     "code": "KC_ESC",
+     "title": null,
+     "shortName": null,
+     "value": 41
+    },
+    {
+     "name": "A",
+     "code": "KC_A",
+     "title": null,
+     "shortName": null,
+     "value": 4
+    },
+    {
+     "name": "B",
+     "code": "KC_B",
+     "title": null,
+     "shortName": null,
+     "value": 5
+    },
+    {
+     "name": "C",
+     "code": "KC_C",
+     "title": null,
+     "shortName": null,
+     "value": 6
+    },
+    {
+     "name": "D",
+     "code": "KC_D",
+     "title": null,
+     "shortName": null,
+     "value": 7
+    },
+    {
+     "name": "E",
+     "code": "KC_E",
+     "title": null,
+     "shortName": null,
+     "value": 8
+    },
+    {
+     "name": "F",
+     "code": "KC_F",
+     "title": null,
+     "shortName": null,
+     "value": 9
+    },
+    {
+     "name": "G",
+     "code": "KC_G",
+     "title": null,
+     "shortName": null,
+     "value": 10
+    },
+    {
+     "name": "H",
+     "code": "KC_H",
+     "title": null,
+     "shortName": null,
+     "value": 11
+    },
+    {
+     "name": "I",
+     "code": "KC_I",
+     "title": null,
+     "shortName": null,
+     "value": 12
+    },
+    {
+     "name": "J",
+     "code": "KC_J",
+     "title": null,
+     "shortName": null,
+     "value": 13
+    },
+    {
+     "name": "K",
+     "code": "KC_K",
+     "title": null,
+     "shortName": null,
+     "value": 14
+    },
+    {
+     "name": "L",
+     "code": "KC_L",
+     "title": null,
+     "shortName": null,
+     "value": 15
+    },
+    {
+     "name": "M",
+     "code": "KC_M",
+     "title": null,
+     "shortName": null,
+     "value": 16
+    },
+    {
+     "name": "N",
+     "code": "KC_N",
+     "title": null,
+     "shortName": null,
+     "value": 17
+    },
+    {
+     "name": "O",
+     "code": "KC_O",
+     "title": null,
+     "shortName": null,
+     "value": 18
+    },
+    {
+     "name": "P",
+     "code": "KC_P",
+     "title": null,
+     "shortName": null,
+     "value": 19
+    },
+    {
+     "name": "Q",
+     "code": "KC_Q",
+     "title": null,
+     "shortName": null,
+     "value": 20
+    },
+    {
+     "name": "R",
+     "code": "KC_R",
+     "title": null,
+     "shortName": null,
+     "value": 21
+    },
+    {
+     "name": "S",
+     "code": "KC_S",
+     "title": null,
+     "shortName": null,
+     "value": 22
+    },
+    {
+     "name": "T",
+     "code": "KC_T",
+     "title": null,
+     "shortName": null,
+     "value": 23
+    },
+    {
+     "name": "U",
+     "code": "KC_U",
+     "title": null,
+     "shortName": null,
+     "value": 24
+    },
+    {
+     "name": "V",
+     "code": "KC_V",
+     "title": null,
+     "shortName": null,
+     "value": 25
+    },
+    {
+     "name": "W",
+     "code": "KC_W",
+     "title": null,
+     "shortName": null,
+     "value": 26
+    },
+    {
+     "name": "X",
+     "code": "KC_X",
+     "title": null,
+     "shortName": null,
+     "value": 27
+    },
+    {
+     "name": "Y",
+     "code": "KC_Y",
+     "title": null,
+     "shortName": null,
+     "value": 28
+    },
+    {
+     "name": "Z",
+     "code": "KC_Z",
+     "title": null,
+     "shortName": null,
+     "value": 29
+    },
+    {
+     "name": "!\n1",
+     "code": "KC_1",
+     "title": null,
+     "shortName": null,
+     "value": 30
+    },
+    {
+     "name": "@\n2",
+     "code": "KC_2",
+     "title": null,
+     "shortName": null,
+     "value": 31
+    },
+    {
+     "name": "#\n3",
+     "code": "KC_3",
+     "title": null,
+     "shortName": null,
+     "value": 32
+    },
+    {
+     "name": "$\n4",
+     "code": "KC_4",
+     "title": null,
+     "shortName": null,
+     "value": 33
+    },
+    {
+     "name": "%\n5",
+     "code": "KC_5",
+     "title": null,
+     "shortName": null,
+     "value": 34
+    },
+    {
+     "name": "^\n6",
+     "code": "KC_6",
+     "title": null,
+     "shortName": null,
+     "value": 35
+    },
+    {
+     "name": "&\n7",
+     "code": "KC_7",
+     "title": null,
+     "shortName": null,
+     "value": 36
+    },
+    {
+     "name": "*\n8",
+     "code": "KC_8",
+     "title": null,
+     "shortName": null,
+     "value": 37
+    },
+    {
+     "name": "(\n9",
+     "code": "KC_9",
+     "title": null,
+     "shortName": null,
+     "value": 38
+    },
+    {
+     "name": ")\n0",
+     "code": "KC_0",
+     "title": null,
+     "shortName": null,
+     "value": 39
+    },
+    {
+     "name": "_\n-",
+     "code": "KC_MINS",
+     "title": null,
+     "shortName": null,
+     "value": 45
+    },
+    {
+     "name": "+\n=",
+     "code": "KC_EQL",
+     "title": null,
+     "shortName": null,
+     "value": 46
+    },
+    {
+     "name": "~\n`",
+     "code": "KC_GRV",
+     "title": null,
+     "shortName": null,
+     "value": 53
+    },
+    {
+     "name": "{\n[",
+     "code": "KC_LBRC",
+     "title": null,
+     "shortName": null,
+     "value": 47
+    },
+    {
+     "name": "}\n]",
+     "code": "KC_RBRC",
+     "title": null,
+     "shortName": null,
+     "value": 48
+    },
+    {
+     "name": "|\n\\",
+     "code": "KC_BSLS",
+     "title": null,
+     "shortName": null,
+     "value": 49
+    },
+    {
+     "name": ":\n;",
+     "code": "KC_SCLN",
+     "title": null,
+     "shortName": null,
+     "value": 51
+    },
+    {
+     "name": "\"\n'",
+     "code": "KC_QUOT",
+     "title": null,
+     "shortName": null,
+     "value": 52
+    },
+    {
+     "name": "<\n,",
+     "code": "KC_COMM",
+     "title": null,
+     "shortName": null,
+     "value": 54
+    },
+    {
+     "name": ">\n.",
+     "code": "KC_DOT",
+     "title": null,
+     "shortName": null,
+     "value": 55
+    },
+    {
+     "name": "?\n/",
+     "code": "KC_SLSH",
+     "title": null,
+     "shortName": null,
+     "value": 56
+    },
+    {
+     "name": "=",
+     "code": "KC_PEQL",
+     "title": null,
+     "shortName": null,
+     "value": 103
+    },
+    {
+     "name": ",",
+     "code": "KC_PCMM",
+     "title": null,
+     "shortName": null,
+     "value": 133
+    },
+    {
+     "name": "F1",
+     "code": "KC_F1",
+     "title": null,
+     "shortName": null,
+     "value": 58
+    },
+    {
+     "name": "F2",
+     "code": "KC_F2",
+     "title": null,
+     "shortName": null,
+     "value": 59
+    },
+    {
+     "name": "F3",
+     "code": "KC_F3",
+     "title": null,
+     "shortName": null,
+     "value": 60
+    },
+    {
+     "name": "F4",
+     "code": "KC_F4",
+     "title": null,
+     "shortName": null,
+     "value": 61
+    },
+    {
+     "name": "F5",
+     "code": "KC_F5",
+     "title": null,
+     "shortName": null,
+     "value": 62
+    },
+    {
+     "name": "F6",
+     "code": "KC_F6",
+     "title": null,
+     "shortName": null,
+     "value": 63
+    },
+    {
+     "name": "F7",
+     "code": "KC_F7",
+     "title": null,
+     "shortName": null,
+     "value": 64
+    },
+    {
+     "name": "F8",
+     "code": "KC_F8",
+     "title": null,
+     "shortName": null,
+     "value": 65
+    },
+    {
+     "name": "F9",
+     "code": "KC_F9",
+     "title": null,
+     "shortName": null,
+     "value": 66
+    },
+    {
+     "name": "F10",
+     "code": "KC_F10",
+     "title": null,
+     "shortName": null,
+     "value": 67
+    },
+    {
+     "name": "F11",
+     "code": "KC_F11",
+     "title": null,
+     "shortName": null,
+     "value": 68
+    },
+    {
+     "name": "F12",
+     "code": "KC_F12",
+     "title": null,
+     "shortName": null,
+     "value": 69
+    },
+    {
+     "name": "Print Screen",
+     "code": "KC_PSCR",
+     "title": null,
+     "shortName": "Print",
+     "value": 70
+    },
+    {
+     "name": "Scroll Lock",
+     "code": "KC_SLCK",
+     "title": null,
+     "shortName": "Scroll",
+     "value": 71
+    },
+    {
+     "name": "Pause",
+     "code": "KC_PAUS",
+     "title": null,
+     "shortName": null,
+     "value": 72
+    },
+    {
+     "name": "Tab",
+     "code": "KC_TAB",
+     "title": null,
+     "shortName": null,
+     "value": 43
+    },
+    {
+     "name": "Backspace",
+     "code": "KC_BSPC",
+     "title": null,
+     "shortName": "Bksp",
+     "value": 42
+    },
+    {
+     "name": "Insert",
+     "code": "KC_INS",
+     "title": null,
+     "shortName": "Ins",
+     "value": 73
+    },
+    {
+     "name": "Del",
+     "code": "KC_DEL",
+     "title": null,
+     "shortName": null,
+     "value": 76
+    },
+    {
+     "name": "Home",
+     "code": "KC_HOME",
+     "title": null,
+     "shortName": null,
+     "value": 74
+    },
+    {
+     "name": "End",
+     "code": "KC_END",
+     "title": null,
+     "shortName": null,
+     "value": 77
+    },
+    {
+     "name": "Page Up",
+     "code": "KC_PGUP",
+     "title": null,
+     "shortName": "PgUp",
+     "value": 75
+    },
+    {
+     "name": "Page Down",
+     "code": "KC_PGDN",
+     "title": null,
+     "shortName": "PgDn",
+     "value": 78
+    },
+    {
+     "name": "Num\nLock",
+     "code": "KC_NLCK",
+     "title": null,
+     "shortName": "N.Lck",
+     "value": 83
+    },
+    {
+     "name": "Caps Lock",
+     "code": "KC_CAPS",
+     "title": null,
+     "shortName": null,
+     "value": 57
+    },
+    {
+     "name": "Enter",
+     "code": "KC_ENT",
+     "title": null,
+     "shortName": null,
+     "value": 40
+    },
+    {
+     "name": "1",
+     "code": "KC_P1",
+     "title": "Numpad 1",
+     "shortName": null,
+     "value": 89
+    },
+    {
+     "name": "2",
+     "code": "KC_P2",
+     "title": "Numpad 2",
+     "shortName": null,
+     "value": 90
+    },
+    {
+     "name": "3",
+     "code": "KC_P3",
+     "title": "Numpad 3",
+     "shortName": null,
+     "value": 91
+    },
+    {
+     "name": "4",
+     "code": "KC_P4",
+     "title": "Numpad 4",
+     "shortName": null,
+     "value": 92
+    },
+    {
+     "name": "5",
+     "code": "KC_P5",
+     "title": "Numpad 5",
+     "shortName": null,
+     "value": 93
+    },
+    {
+     "name": "6",
+     "code": "KC_P6",
+     "title": "Numpad 6",
+     "shortName": null,
+     "value": 94
+    },
+    {
+     "name": "7",
+     "code": "KC_P7",
+     "title": "Numpad 7",
+     "shortName": null,
+     "value": 95
+    },
+    {
+     "name": "8",
+     "code": "KC_P8",
+     "title": "Numpad 8",
+     "shortName": null,
+     "value": 96
+    },
+    {
+     "name": "9",
+     "code": "KC_P9",
+     "title": "Numpad 9",
+     "shortName": null,
+     "value": 97
+    },
+    {
+     "name": "0",
+     "code": "KC_P0",
+     "title": "Numpad 0",
+     "shortName": null,
+     "value": 98
+    },
+    {
+     "name": "÷",
+     "code": "KC_PSLS",
+     "title": "Numpad ÷",
+     "shortName": null,
+     "value": 84
+    },
+    {
+     "name": "×",
+     "code": "KC_PAST",
+     "title": "Numpad ×",
+     "shortName": null,
+     "value": 85
+    },
+    {
+     "name": "-",
+     "code": "KC_PMNS",
+     "title": "Numpad -",
+     "shortName": null,
+     "value": 86
+    },
+    {
+     "name": "+",
+     "code": "KC_PPLS",
+     "title": "Numpad +",
+     "shortName": null,
+     "value": 87
+    },
+    {
+     "name": ".",
+     "code": "KC_PDOT",
+     "title": "Numpad .",
+     "shortName": null,
+     "value": 99
+    },
+    {
+     "name": "Num\nEnter",
+     "code": "KC_PENT",
+     "title": "Numpad Enter",
+     "shortName": "N.Ent",
+     "value": 88
+    },
+    {
+     "name": "Left Shift",
+     "code": "KC_LSFT",
+     "title": null,
+     "shortName": "LShft",
+     "value": 225
+    },
+    {
+     "name": "Right Shift",
+     "code": "KC_RSFT",
+     "title": null,
+     "shortName": "RShft",
+     "value": 229
+    },
+    {
+     "name": "Left Ctrl",
+     "code": "KC_LCTL",
+     "title": null,
+     "shortName": "LCtl",
+     "value": 224
+    },
+    {
+     "name": "Right Ctrl",
+     "code": "KC_RCTL",
+     "title": null,
+     "shortName": "RCtl",
+     "value": 228
+    },
+    {
+     "name": "Left Win",
+     "code": "KC_LGUI",
+     "title": null,
+     "shortName": "LWin",
+     "value": 227
+    },
+    {
+     "name": "Right Win",
+     "code": "KC_RGUI",
+     "title": null,
+     "shortName": "RWin",
+     "value": 231
+    },
+    {
+     "name": "Left Alt",
+     "code": "KC_LALT",
+     "title": null,
+     "shortName": "LAlt",
+     "value": 226
+    },
+    {
+     "name": "Right Alt",
+     "code": "KC_RALT",
+     "title": null,
+     "shortName": "RAlt",
+     "value": 230
+    },
+    {
+     "name": "Space",
+     "code": "KC_SPC",
+     "title": null,
+     "shortName": null,
+     "value": 44
+    },
+    {
+     "name": "Menu",
+     "code": "KC_APP",
+     "title": null,
+     "shortName": "RApp",
+     "value": 101
+    },
+    {
+     "name": "Left",
+     "code": "KC_LEFT",
+     "title": null,
+     "shortName": "←",
+     "value": 80
+    },
+    {
+     "name": "Down",
+     "code": "KC_DOWN",
+     "title": null,
+     "shortName": "↓",
+     "value": 81
+    },
+    {
+     "name": "Up",
+     "code": "KC_UP",
+     "title": null,
+     "shortName": "↑",
+     "value": 82
+    },
+    {
+     "name": "Right",
+     "code": "KC_RGHT",
+     "title": null,
+     "shortName": "→",
+     "value": 79
+    }
+   ]
+  },
+  {
+   "id": "wt_lighting",
+   "label": "Lighting",
+   "keycodes": [
+    {
+     "name": "Bright -",
+     "code": "BR_DEC",
+     "title": "Brightness -",
+     "shortName": "BR -",
+     "value": 0
+    },
+    {
+     "name": "Bright +",
+     "code": "BR_INC",
+     "title": "Brightness +",
+     "shortName": "BR +",
+     "value": 0
+    },
+    {
+     "name": "Effect -",
+     "code": "EF_DEC",
+     "title": "Effect -",
+     "shortName": "EF -",
+     "value": 0
+    },
+    {
+     "name": "Effect +",
+     "code": "EF_INC",
+     "title": "Effect +",
+     "shortName": "EF +",
+     "value": 0
+    },
+    {
+     "name": "Effect Speed -",
+     "code": "ES_DEC",
+     "title": "Effect Speed -",
+     "shortName": "ES -",
+     "value": 0
+    },
+    {
+     "name": "Effect Speed +",
+     "code": "ES_INC",
+     "title": "Effect Speed +",
+     "shortName": "ES +",
+     "value": 0
+    },
+    {
+     "name": "Color1 Hue -",
+     "code": "H1_DEC",
+     "title": "Color1 Hue -",
+     "shortName": "H1 -",
+     "value": 0
+    },
+    {
+     "name": "Color1 Hue +",
+     "code": "H1_INC",
+     "title": "Color1 Hue +",
+     "shortName": "H1 +",
+     "value": 0
+    },
+    {
+     "name": "Color2 Hue -",
+     "code": "H2_DEC",
+     "title": "Color2 Hue -",
+     "shortName": "H2 -",
+     "value": 0
+    },
+    {
+     "name": "Color2 Hue +",
+     "code": "H2_INC",
+     "title": "Color2 Hue +",
+     "shortName": "H2 +",
+     "value": 0
+    },
+    {
+     "name": "Color1 Sat -",
+     "code": "S1_DEC",
+     "title": "Color1 Sat -",
+     "shortName": "S1 -",
+     "value": 0
+    },
+    {
+     "name": "Color1 Sat +",
+     "code": "S1_INC",
+     "title": "Color1 Sat +",
+     "shortName": "S1 +",
+     "value": 0
+    },
+    {
+     "name": "Color2 Sat -",
+     "code": "S2_DEC",
+     "title": "Color2 Sat -",
+     "shortName": "S2 -",
+     "value": 0
+    },
+    {
+     "name": "Color2 Sat +",
+     "code": "S2_INC",
+     "title": "Color2 Sat +",
+     "shortName": "S2 +",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "media",
+   "label": "Media",
+   "keycodes": [
+    {
+     "name": "Vol -",
+     "code": "KC_VOLD",
+     "title": "Volume Down",
+     "shortName": null,
+     "value": 170
+    },
+    {
+     "name": "Vol +",
+     "code": "KC_VOLU",
+     "title": "Volume Up",
+     "shortName": null,
+     "value": 169
+    },
+    {
+     "name": "Mute",
+     "code": "KC_MUTE",
+     "title": "Mute Audio",
+     "shortName": null,
+     "value": 168
+    },
+    {
+     "name": "Play",
+     "code": "KC_MPLY",
+     "title": "Play/Pause",
+     "shortName": null,
+     "value": 174
+    },
+    {
+     "name": "Media Stop",
+     "code": "KC_MSTP",
+     "title": "Media Stop",
+     "shortName": null,
+     "value": 173
+    },
+    {
+     "name": "Previous",
+     "code": "KC_MPRV",
+     "title": "Media Previous",
+     "shortName": null,
+     "value": 172
+    },
+    {
+     "name": "Next",
+     "code": "KC_MNXT",
+     "title": "Media Next",
+     "shortName": null,
+     "value": 171
+    },
+    {
+     "name": "Rewind",
+     "code": "KC_MRWD",
+     "title": "Rewind",
+     "shortName": null,
+     "value": 188
+    },
+    {
+     "name": "Fast Forward",
+     "code": "KC_MFFD",
+     "title": "Fast Forward",
+     "shortName": null,
+     "value": 187
+    },
+    {
+     "name": "Select",
+     "code": "KC_MSEL",
+     "title": "Media Select",
+     "shortName": null,
+     "value": 175
+    },
+    {
+     "name": "Eject",
+     "code": "KC_EJCT",
+     "title": "Media Eject",
+     "shortName": null,
+     "value": 176
+    }
+   ]
+  },
+  {
+   "id": "macro",
+   "label": "Macro",
+   "keycodes": [
+    {
+     "name": "M0",
+     "code": "MACRO(0)",
+     "title": "Macro 0",
+     "shortName": null,
+     "value": 30464
+    },
+    {
+     "name": "M1",
+     "code": "MACRO(1)",
+     "title": "Macro 1",
+     "shortName": null,
+     "value": 30465
+    },
+    {
+     "name": "M2",
+     "code": "MACRO(2)",
+     "title": "Macro 2",
+     "shortName": null,
+     "value": 30466
+    },
+    {
+     "name": "M3",
+     "code": "MACRO(3)",
+     "title": "Macro 3",
+     "shortName": null,
+     "value": 30467
+    },
+    {
+     "name": "M4",
+     "code": "MACRO(4)",
+     "title": "Macro 4",
+     "shortName": null,
+     "value": 30468
+    },
+    {
+     "name": "M5",
+     "code": "MACRO(5)",
+     "title": "Macro 5",
+     "shortName": null,
+     "value": 30469
+    },
+    {
+     "name": "M6",
+     "code": "MACRO(6)",
+     "title": "Macro 6",
+     "shortName": null,
+     "value": 30470
+    },
+    {
+     "name": "M7",
+     "code": "MACRO(7)",
+     "title": "Macro 7",
+     "shortName": null,
+     "value": 30471
+    },
+    {
+     "name": "M8",
+     "code": "MACRO(8)",
+     "title": "Macro 8",
+     "shortName": null,
+     "value": 30472
+    },
+    {
+     "name": "M9",
+     "code": "MACRO(9)",
+     "title": "Macro 9",
+     "shortName": null,
+     "value": 30473
+    },
+    {
+     "name": "M10",
+     "code": "MACRO(10)",
+     "title": "Macro 10",
+     "shortName": null,
+     "value": 30474
+    },
+    {
+     "name": "M11",
+     "code": "MACRO(11)",
+     "title": "Macro 11",
+     "shortName": null,
+     "value": 30475
+    },
+    {
+     "name": "M12",
+     "code": "MACRO(12)",
+     "title": "Macro 12",
+     "shortName": null,
+     "value": 30476
+    },
+    {
+     "name": "M13",
+     "code": "MACRO(13)",
+     "title": "Macro 13",
+     "shortName": null,
+     "value": 30477
+    },
+    {
+     "name": "M14",
+     "code": "MACRO(14)",
+     "title": "Macro 14",
+     "shortName": null,
+     "value": 30478
+    },
+    {
+     "name": "M15",
+     "code": "MACRO(15)",
+     "title": "Macro 15",
+     "shortName": null,
+     "value": 30479
+    }
+   ]
+  },
+  {
+   "id": "layers",
+   "label": "Layers",
+   "keycodes": [
+    {
+     "name": "Fn1\n(Fn3)",
+     "code": "FN_MO13",
+     "title": "Hold = Layer 1, Hold with Fn2 = Layer 3",
+     "shortName": "Fn1(3)",
+     "value": 31863
+    },
+    {
+     "name": "Fn2\n(Fn3)",
+     "code": "FN_MO23",
+     "title": "Hold = Layer 2, Hold with Fn1 = Layer 3",
+     "shortName": "Fn2(3)",
+     "value": 31864
+    },
+    {
+     "name": "Space Fn1",
+     "code": "LT(1,KC_SPC)",
+     "title": "Hold = Layer 1, Tap = Space",
+     "shortName": "Spc Fn1",
+     "value": 16684
+    },
+    {
+     "name": "Space Fn2",
+     "code": "LT(2,KC_SPC)",
+     "title": "Hold = Layer 2, Tap = Space",
+     "shortName": "Spc Fn2",
+     "value": 16940
+    },
+    {
+     "name": "Space Fn3",
+     "code": "LT(3,KC_SPC)",
+     "title": "Hold = Layer 3, Tap = Space",
+     "shortName": "Spc Fn3",
+     "value": 17196
+    },
+    {
+     "name": "MO(0)",
+     "code": "MO(0)",
+     "title": "Momentary turn layer 0 on",
+     "shortName": null,
+     "value": 21024
+    },
+    {
+     "name": "MO(1)",
+     "code": "MO(1)",
+     "title": "Momentary turn layer 1 on",
+     "shortName": null,
+     "value": 21025
+    },
+    {
+     "name": "MO(2)",
+     "code": "MO(2)",
+     "title": "Momentary turn layer 2 on",
+     "shortName": null,
+     "value": 21026
+    },
+    {
+     "name": "MO(3)",
+     "code": "MO(3)",
+     "title": "Momentary turn layer 3 on",
+     "shortName": null,
+     "value": 21027
+    },
+    {
+     "name": "MO(4)",
+     "code": "MO(4)",
+     "title": "Momentary turn layer 4 on",
+     "shortName": null,
+     "value": 21028
+    },
+    {
+     "name": "MO(5)",
+     "code": "MO(5)",
+     "title": "Momentary turn layer 5 on",
+     "shortName": null,
+     "value": 21029
+    },
+    {
+     "name": "MO(6)",
+     "code": "MO(6)",
+     "title": "Momentary turn layer 6 on",
+     "shortName": null,
+     "value": 21030
+    },
+    {
+     "name": "MO(7)",
+     "code": "MO(7)",
+     "title": "Momentary turn layer 7 on",
+     "shortName": null,
+     "value": 21031
+    },
+    {
+     "name": "MO(8)",
+     "code": "MO(8)",
+     "title": "Momentary turn layer 8 on",
+     "shortName": null,
+     "value": 21032
+    },
+    {
+     "name": "MO(9)",
+     "code": "MO(9)",
+     "title": "Momentary turn layer 9 on",
+     "shortName": null,
+     "value": 21033
+    },
+    {
+     "name": "TG(0)",
+     "code": "TG(0)",
+     "title": "Toggle layer 0 on/off",
+     "shortName": null,
+     "value": 21088
+    },
+    {
+     "name": "TG(1)",
+     "code": "TG(1)",
+     "title": "Toggle layer 1 on/off",
+     "shortName": null,
+     "value": 21089
+    },
+    {
+     "name": "TG(2)",
+     "code": "TG(2)",
+     "title": "Toggle layer 2 on/off",
+     "shortName": null,
+     "value": 21090
+    },
+    {
+     "name": "TG(3)",
+     "code": "TG(3)",
+     "title": "Toggle layer 3 on/off",
+     "shortName": null,
+     "value": 21091
+    },
+    {
+     "name": "TG(4)",
+     "code": "TG(4)",
+     "title": "Toggle layer 4 on/off",
+     "shortName": null,
+     "value": 21092
+    },
+    {
+     "name": "TG(5)",
+     "code": "TG(5)",
+     "title": "Toggle layer 5 on/off",
+     "shortName": null,
+     "value": 21093
+    },
+    {
+     "name": "TG(6)",
+     "code": "TG(6)",
+     "title": "Toggle layer 6 on/off",
+     "shortName": null,
+     "value": 21094
+    },
+    {
+     "name": "TG(7)",
+     "code": "TG(7)",
+     "title": "Toggle layer 7 on/off",
+     "shortName": null,
+     "value": 21095
+    },
+    {
+     "name": "TG(8)",
+     "code": "TG(8)",
+     "title": "Toggle layer 8 on/off",
+     "shortName": null,
+     "value": 21096
+    },
+    {
+     "name": "TG(9)",
+     "code": "TG(9)",
+     "title": "Toggle layer 9 on/off",
+     "shortName": null,
+     "value": 21097
+    },
+    {
+     "name": "TT(0)",
+     "code": "TT(0)",
+     "title": "Normally acts like MO unless it's tapped multple times which toggles layer 0 on",
+     "shortName": null,
+     "value": 21184
+    },
+    {
+     "name": "TT(1)",
+     "code": "TT(1)",
+     "title": "Normally acts like MO unless it's tapped multple times which toggles layer 1 on",
+     "shortName": null,
+     "value": 21185
+    },
+    {
+     "name": "TT(2)",
+     "code": "TT(2)",
+     "title": "Normally acts like MO unless it's tapped multple times which toggles layer 2 on",
+     "shortName": null,
+     "value": 21186
+    },
+    {
+     "name": "TT(3)",
+     "code": "TT(3)",
+     "title": "Normally acts like MO unless it's tapped multple times which toggles layer 3 on",
+     "shortName": null,
+     "value": 21187
+    },
+    {
+     "name": "TT(4)",
+     "code": "TT(4)",
+     "title": "Normally acts like MO unless it's tapped multple times which toggles layer 4 on",
+     "shortName": null,
+     "value": 21188
+    },
+    {
+     "name": "TT(5)",
+     "code": "TT(5)",
+     "title": "Normally acts like MO unless it's tapped multple times which toggles layer 5 on",
+     "shortName": null,
+     "value": 21189
+    },
+    {
+     "name": "TT(6)",
+     "code": "TT(6)",
+     "title": "Normally acts like MO unless it's tapped multple times which toggles layer 6 on",
+     "shortName": null,
+     "value": 21190
+    },
+    {
+     "name": "TT(7)",
+     "code": "TT(7)",
+     "title": "Normally acts like MO unless it's tapped multple times which toggles layer 7 on",
+     "shortName": null,
+     "value": 21191
+    },
+    {
+     "name": "TT(8)",
+     "code": "TT(8)",
+     "title": "Normally acts like MO unless it's tapped multple times which toggles layer 8 on",
+     "shortName": null,
+     "value": 21192
+    },
+    {
+     "name": "TT(9)",
+     "code": "TT(9)",
+     "title": "Normally acts like MO unless it's tapped multple times which toggles layer 9 on",
+     "shortName": null,
+     "value": 21193
+    },
+    {
+     "name": "OSL(0)",
+     "code": "OSL(0)",
+     "title": "Switch to layer 0 for one keypress",
+     "shortName": null,
+     "value": 21120
+    },
+    {
+     "name": "OSL(1)",
+     "code": "OSL(1)",
+     "title": "Switch to layer 1 for one keypress",
+     "shortName": null,
+     "value": 21121
+    },
+    {
+     "name": "OSL(2)",
+     "code": "OSL(2)",
+     "title": "Switch to layer 2 for one keypress",
+     "shortName": null,
+     "value": 21122
+    },
+    {
+     "name": "OSL(3)",
+     "code": "OSL(3)",
+     "title": "Switch to layer 3 for one keypress",
+     "shortName": null,
+     "value": 21123
+    },
+    {
+     "name": "OSL(4)",
+     "code": "OSL(4)",
+     "title": "Switch to layer 4 for one keypress",
+     "shortName": null,
+     "value": 21124
+    },
+    {
+     "name": "OSL(5)",
+     "code": "OSL(5)",
+     "title": "Switch to layer 5 for one keypress",
+     "shortName": null,
+     "value": 21125
+    },
+    {
+     "name": "OSL(6)",
+     "code": "OSL(6)",
+     "title": "Switch to layer 6 for one keypress",
+     "shortName": null,
+     "value": 21126
+    },
+    {
+     "name": "OSL(7)",
+     "code": "OSL(7)",
+     "title": "Switch to layer 7 for one keypress",
+     "shortName": null,
+     "value": 21127
+    },
+    {
+     "name": "OSL(8)",
+     "code": "OSL(8)",
+     "title": "Switch to layer 8 for one keypress",
+     "shortName": null,
+     "value": 21128
+    },
+    {
+     "name": "OSL(9)",
+     "code": "OSL(9)",
+     "title": "Switch to layer 9 for one keypress",
+     "shortName": null,
+     "value": 21129
+    },
+    {
+     "name": "TO(0)",
+     "code": "TO(0)",
+     "title": "Turn on layer 0 when pressed",
+     "shortName": null,
+     "value": 20992
+    },
+    {
+     "name": "TO(1)",
+     "code": "TO(1)",
+     "title": "Turn on layer 1 when pressed",
+     "shortName": null,
+     "value": 20993
+    },
+    {
+     "name": "TO(2)",
+     "code": "TO(2)",
+     "title": "Turn on layer 2 when pressed",
+     "shortName": null,
+     "value": 20994
+    },
+    {
+     "name": "TO(3)",
+     "code": "TO(3)",
+     "title": "Turn on layer 3 when pressed",
+     "shortName": null,
+     "value": 20995
+    },
+    {
+     "name": "TO(4)",
+     "code": "TO(4)",
+     "title": "Turn on layer 4 when pressed",
+     "shortName": null,
+     "value": 20996
+    },
+    {
+     "name": "TO(5)",
+     "code": "TO(5)",
+     "title": "Turn on layer 5 when pressed",
+     "shortName": null,
+     "value": 20997
+    },
+    {
+     "name": "TO(6)",
+     "code": "TO(6)",
+     "title": "Turn on layer 6 when pressed",
+     "shortName": null,
+     "value": 20998
+    },
+    {
+     "name": "TO(7)",
+     "code": "TO(7)",
+     "title": "Turn on layer 7 when pressed",
+     "shortName": null,
+     "value": 20999
+    },
+    {
+     "name": "TO(8)",
+     "code": "TO(8)",
+     "title": "Turn on layer 8 when pressed",
+     "shortName": null,
+     "value": 21000
+    },
+    {
+     "name": "TO(9)",
+     "code": "TO(9)",
+     "title": "Turn on layer 9 when pressed",
+     "shortName": null,
+     "value": 21001
+    },
+    {
+     "name": "DF(0)",
+     "code": "DF(0)",
+     "title": "Sets the default layer 0",
+     "shortName": null,
+     "value": 21056
+    },
+    {
+     "name": "DF(1)",
+     "code": "DF(1)",
+     "title": "Sets the default layer 1",
+     "shortName": null,
+     "value": 21057
+    },
+    {
+     "name": "DF(2)",
+     "code": "DF(2)",
+     "title": "Sets the default layer 2",
+     "shortName": null,
+     "value": 21058
+    },
+    {
+     "name": "DF(3)",
+     "code": "DF(3)",
+     "title": "Sets the default layer 3",
+     "shortName": null,
+     "value": 21059
+    },
+    {
+     "name": "DF(4)",
+     "code": "DF(4)",
+     "title": "Sets the default layer 4",
+     "shortName": null,
+     "value": 21060
+    },
+    {
+     "name": "DF(5)",
+     "code": "DF(5)",
+     "title": "Sets the default layer 5",
+     "shortName": null,
+     "value": 21061
+    },
+    {
+     "name": "DF(6)",
+     "code": "DF(6)",
+     "title": "Sets the default layer 6",
+     "shortName": null,
+     "value": 21062
+    },
+    {
+     "name": "DF(7)",
+     "code": "DF(7)",
+     "title": "Sets the default layer 7",
+     "shortName": null,
+     "value": 21063
+    },
+    {
+     "name": "DF(8)",
+     "code": "DF(8)",
+     "title": "Sets the default layer 8",
+     "shortName": null,
+     "value": 21064
+    },
+    {
+     "name": "DF(9)",
+     "code": "DF(9)",
+     "title": "Sets the default layer 9",
+     "shortName": null,
+     "value": 21065
+    }
+   ]
+  },
+  {
+   "id": "special",
+   "label": "Special",
+   "keycodes": [
+    {
+     "name": "~",
+     "code": "S(KC_GRV)",
+     "title": "Shift + `",
+     "shortName": null,
+     "value": 565
+    },
+    {
+     "name": "!",
+     "code": "S(KC_1)",
+     "title": "Shift + 1",
+     "shortName": null,
+     "value": 542
+    },
+    {
+     "name": "@",
+     "code": "S(KC_2)",
+     "title": "Shift + 2",
+     "shortName": null,
+     "value": 543
+    },
+    {
+     "name": "#",
+     "code": "S(KC_3)",
+     "title": "Shift + 3",
+     "shortName": null,
+     "value": 544
+    },
+    {
+     "name": "$",
+     "code": "S(KC_4)",
+     "title": "Shift + 4",
+     "shortName": null,
+     "value": 545
+    },
+    {
+     "name": "%",
+     "code": "S(KC_5)",
+     "title": "Shift + 5",
+     "shortName": null,
+     "value": 546
+    },
+    {
+     "name": "^",
+     "code": "S(KC_6)",
+     "title": "Shift + 6",
+     "shortName": null,
+     "value": 547
+    },
+    {
+     "name": "&",
+     "code": "S(KC_7)",
+     "title": "Shift + 7",
+     "shortName": null,
+     "value": 548
+    },
+    {
+     "name": "*",
+     "code": "S(KC_8)",
+     "title": "Shift + 8",
+     "shortName": null,
+     "value": 549
+    },
+    {
+     "name": "(",
+     "code": "S(KC_9)",
+     "title": "Shift + 9",
+     "shortName": null,
+     "value": 550
+    },
+    {
+     "name": ")",
+     "code": "S(KC_0)",
+     "title": "Shift + 0",
+     "shortName": null,
+     "value": 551
+    },
+    {
+     "name": "_",
+     "code": "S(KC_MINS)",
+     "title": "Shift + -",
+     "shortName": null,
+     "value": 557
+    },
+    {
+     "name": "+",
+     "code": "S(KC_EQL)",
+     "title": "Shift + =",
+     "shortName": null,
+     "value": 558
+    },
+    {
+     "name": "{",
+     "code": "S(KC_LBRC)",
+     "title": "Shift + [",
+     "shortName": null,
+     "value": 559
+    },
+    {
+     "name": "}",
+     "code": "S(KC_RBRC)",
+     "title": "Shift + ]",
+     "shortName": null,
+     "value": 560
+    },
+    {
+     "name": "|",
+     "code": "S(KC_BSLS)",
+     "title": "Shift + \\",
+     "shortName": null,
+     "value": 561
+    },
+    {
+     "name": ":",
+     "code": "S(KC_SCLN)",
+     "title": "Shift + /",
+     "shortName": null,
+     "value": 563
+    },
+    {
+     "name": "\"",
+     "code": "S(KC_QUOT)",
+     "title": "Shift + '",
+     "shortName": null,
+     "value": 564
+    },
+    {
+     "name": "<",
+     "code": "S(KC_COMM)",
+     "title": "Shift + ,",
+     "shortName": null,
+     "value": 566
+    },
+    {
+     "name": ">",
+     "code": "S(KC_DOT)",
+     "title": "Shift + .",
+     "shortName": null,
+     "value": 567
+    },
+    {
+     "name": "?",
+     "code": "S(KC_SLSH)",
+     "title": "Shift + /",
+     "shortName": null,
+     "value": 568
+    },
+    {
+     "name": "NUHS",
+     "code": "KC_NUHS",
+     "title": "Non-US # and ~",
+     "shortName": null,
+     "value": 50
+    },
+    {
+     "name": "NUBS",
+     "code": "KC_NUBS",
+     "title": "Non-US \\ and |",
+     "shortName": null,
+     "value": 100
+    },
+    {
+     "name": "Ro",
+     "code": "KC_RO",
+     "title": "JIS \\ and |",
+     "shortName": null,
+     "value": 135
+    },
+    {
+     "name": "¥",
+     "code": "KC_JYEN",
+     "title": "JPN Yen",
+     "shortName": null,
+     "value": 137
+    },
+    {
+     "name": "無変換",
+     "code": "KC_MHEN",
+     "title": "JIS Muhenkan",
+     "shortName": null,
+     "value": 139
+    },
+    {
+     "name": "漢字",
+     "code": "KC_HANJ",
+     "title": "Hanja",
+     "shortName": null,
+     "value": 145
+    },
+    {
+     "name": "한영",
+     "code": "KC_HAEN",
+     "title": "HanYeong",
+     "shortName": null,
+     "value": 144
+    },
+    {
+     "name": "変換",
+     "code": "KC_HENK",
+     "title": "JIS Henkan",
+     "shortName": null,
+     "value": 138
+    },
+    {
+     "name": "かな",
+     "code": "KC_KANA",
+     "title": "JIS Katakana/Hiragana",
+     "shortName": null,
+     "value": 136
+    },
+    {
+     "name": "Esc `",
+     "code": "KC_GESC",
+     "title": "Esc normally, but ` when Shift or Win is pressed",
+     "shortName": null,
+     "value": 31766
+    },
+    {
+     "name": "LS (",
+     "code": "KC_LSPO",
+     "title": "Left Shift when held, ( when tapped",
+     "shortName": null,
+     "value": 31770
+    },
+    {
+     "name": "RS )",
+     "code": "KC_RSPC",
+     "title": "Right Shift when held, ) when tapped",
+     "shortName": null,
+     "value": 31771
+    },
+    {
+     "name": "LC (",
+     "code": "KC_LCPO",
+     "title": "Left Control when held, ( when tapped",
+     "shortName": null,
+     "value": 31768
+    },
+    {
+     "name": "RC )",
+     "code": "KC_RCPC",
+     "title": "Right Control when held, ) when tapped",
+     "shortName": null,
+     "value": 31769
+    },
+    {
+     "name": "LA (",
+     "code": "KC_LAPO",
+     "title": "Left Alt when held, ( when tapped",
+     "shortName": null,
+     "value": 31772
+    },
+    {
+     "name": "RA )",
+     "code": "KC_RAPC",
+     "title": "Right Alt when held, ) when tapped",
+     "shortName": null,
+     "value": 31773
+    },
+    {
+     "name": "SftEnt",
+     "code": "KC_SFTENT",
+     "title": "Right Shift when held, Enter when tapped",
+     "shortName": null,
+     "value": 31774
+    },
+    {
+     "name": "Reset",
+     "code": "RESET",
+     "title": "Reset the keyboard",
+     "shortName": null,
+     "value": 31744
+    },
+    {
+     "name": "Debug",
+     "code": "DEBUG",
+     "title": "Toggle debug mode",
+     "shortName": null,
+     "value": 31746
+    },
+    {
+     "name": "Toggle NKRO",
+     "code": "MAGIC_TOGGLE_NKRO",
+     "title": "Toggle NKRO",
+     "shortName": "NKRO",
+     "value": 28691
+    },
+    {
+     "name": "Swap Ctrl GUI",
+     "code": "MAGIC_SWAP_CTL_GUI",
+     "title": "Swap Ctrl and GUI",
+     "shortName": "CG Swap",
+     "value": 28699
+    },
+    {
+     "name": "Unswap Ctrl GUI",
+     "code": "MAGIC_UNSWAP_CTL_GUI",
+     "title": "Unswap Ctrl and GUI",
+     "shortName": "CG Unswap",
+     "value": 28700
+    },
+    {
+     "name": "Toggle Ctrl GUI",
+     "code": "MAGIC_TOGGLE_CTL_GUI",
+     "title": "Toggle Ctrl and GUI swapped/unswapped",
+     "shortName": "CG Togg",
+     "value": 28701
+    },
+    {
+     "name": "Swap Alt GUI",
+     "code": "MAGIC_SWAP_ALT_GUI",
+     "title": "Swap Alt and GUI",
+     "shortName": "AG Swap",
+     "value": 28692
+    },
+    {
+     "name": "Unswap Alt GUI",
+     "code": "MAGIC_UNSWAP_ALT_GUI",
+     "title": "Unswap Alt and GUI",
+     "shortName": "AG Unswap",
+     "value": 28693
+    },
+    {
+     "name": "Toggle Alt GUI",
+     "code": "MAGIC_TOGGLE_ALT_GUI",
+     "title": "Toggle Alt and GUI swapped/unswapped",
+     "shortName": "AG Togg",
+     "value": 28694
+    },
+    {
+     "name": "Enable GUI",
+     "code": "MAGIC_GUI_ON",
+     "title": "Enable GUI keys",
+     "shortName": "GUI On",
+     "value": 28681
+    },
+    {
+     "name": "Disable GUI",
+     "code": "MAGIC_GUI_OFF",
+     "title": "Disable GUI keys",
+     "shortName": "GUI Off",
+     "value": 28682
+    },
+    {
+     "name": "Toggle GUI",
+     "code": "MAGIC_TOGGLE_GUI",
+     "title": "Toggle GUI keys enabled/disabled",
+     "shortName": "GUI Togg",
+     "value": 28683
+    },
+    {
+     "name": "Locking Num Lock",
+     "code": "KC_LNUM",
+     "title": null,
+     "shortName": null,
+     "value": 131
+    },
+    {
+     "name": "Locking Caps Lock",
+     "code": "KC_LCAP",
+     "title": null,
+     "shortName": null,
+     "value": 130
+    },
+    {
+     "name": "Locking Scroll Lock",
+     "code": "KC_LSCR",
+     "title": null,
+     "shortName": null,
+     "value": 132
+    },
+    {
+     "name": "Power",
+     "code": "KC_PWR",
+     "title": null,
+     "shortName": null,
+     "value": 165
+    },
+    {
+     "name": "Power OSX",
+     "code": "KC_POWER",
+     "title": null,
+     "shortName": null,
+     "value": 102
+    },
+    {
+     "name": "Sleep",
+     "code": "KC_SLEP",
+     "title": null,
+     "shortName": null,
+     "value": 166
+    },
+    {
+     "name": "Wake",
+     "code": "KC_WAKE",
+     "title": null,
+     "shortName": null,
+     "value": 167
+    },
+    {
+     "name": "Calc",
+     "code": "KC_CALC",
+     "title": null,
+     "shortName": null,
+     "value": 178
+    },
+    {
+     "name": "Mail",
+     "code": "KC_MAIL",
+     "title": null,
+     "shortName": null,
+     "value": 177
+    },
+    {
+     "name": "Help",
+     "code": "KC_HELP",
+     "title": null,
+     "shortName": null,
+     "value": 117
+    },
+    {
+     "name": "Stop",
+     "code": "KC_STOP",
+     "title": null,
+     "shortName": null,
+     "value": 120
+    },
+    {
+     "name": "Alt Erase",
+     "code": "KC_ERAS",
+     "title": null,
+     "shortName": null,
+     "value": 153
+    },
+    {
+     "name": "Again",
+     "code": "KC_AGAIN",
+     "title": null,
+     "shortName": null,
+     "value": 121
+    },
+    {
+     "name": "Menu",
+     "code": "KC_MENU",
+     "title": null,
+     "shortName": null,
+     "value": 118
+    },
+    {
+     "name": "Undo",
+     "code": "KC_UNDO",
+     "title": null,
+     "shortName": null,
+     "value": 122
+    },
+    {
+     "name": "Select",
+     "code": "KC_SELECT",
+     "title": null,
+     "shortName": null,
+     "value": 119
+    },
+    {
+     "name": "Exec",
+     "code": "KC_EXECUTE",
+     "title": null,
+     "shortName": null,
+     "value": 116
+    },
+    {
+     "name": "Cut",
+     "code": "KC_CUT",
+     "title": null,
+     "shortName": null,
+     "value": 123
+    },
+    {
+     "name": "Copy",
+     "code": "KC_COPY",
+     "title": null,
+     "shortName": null,
+     "value": 124
+    },
+    {
+     "name": "Paste",
+     "code": "KC_PASTE",
+     "title": null,
+     "shortName": null,
+     "value": 125
+    },
+    {
+     "name": "Find",
+     "code": "KC_FIND",
+     "title": null,
+     "shortName": null,
+     "value": 126
+    },
+    {
+     "name": "My Comp",
+     "code": "KC_MYCM",
+     "title": null,
+     "shortName": null,
+     "value": 179
+    },
+    {
+     "name": "Home",
+     "code": "KC_WWW_HOME",
+     "title": null,
+     "shortName": null,
+     "value": 181
+    },
+    {
+     "name": "Back",
+     "code": "KC_WWW_BACK",
+     "title": null,
+     "shortName": null,
+     "value": 182
+    },
+    {
+     "name": "Forward",
+     "code": "KC_WWW_FORWARD",
+     "title": null,
+     "shortName": null,
+     "value": 183
+    },
+    {
+     "name": "Stop",
+     "code": "KC_WWW_STOP",
+     "title": null,
+     "shortName": null,
+     "value": 184
+    },
+    {
+     "name": "Refresh",
+     "code": "KC_WWW_REFRESH",
+     "title": null,
+     "shortName": null,
+     "value": 185
+    },
+    {
+     "name": "Favorites",
+     "code": "KC_WWW_FAVORITES",
+     "title": null,
+     "shortName": null,
+     "value": 186
+    },
+    {
+     "name": "Search",
+     "code": "KC_WWW_SEARCH",
+     "title": null,
+     "shortName": null,
+     "value": 180
+    },
+    {
+     "name": "Screen +",
+     "code": "KC_BRIU",
+     "title": "Screen Brightness Up",
+     "shortName": "Scr +",
+     "value": 189
+    },
+    {
+     "name": "Screen -",
+     "code": "KC_BRID",
+     "title": "Screen Brightness Down",
+     "shortName": "Scr -",
+     "value": 190
+    },
+    {
+     "name": "Mission Control",
+     "code": "KC_MCTL",
+     "title": "Open Mission Control (macOS)",
+     "shortName": "Mctl",
+     "value": 193
+    },
+    {
+     "name": "Launchpad",
+     "code": "KC_LPAD",
+     "title": "Open Launchpad (macOS)",
+     "shortName": "Lpad",
+     "value": 194
+    },
+    {
+     "name": "F13",
+     "code": "KC_F13",
+     "title": null,
+     "shortName": null,
+     "value": 104
+    },
+    {
+     "name": "F14",
+     "code": "KC_F14",
+     "title": null,
+     "shortName": null,
+     "value": 105
+    },
+    {
+     "name": "F15",
+     "code": "KC_F15",
+     "title": null,
+     "shortName": null,
+     "value": 106
+    },
+    {
+     "name": "F16",
+     "code": "KC_F16",
+     "title": null,
+     "shortName": null,
+     "value": 107
+    },
+    {
+     "name": "F17",
+     "code": "KC_F17",
+     "title": null,
+     "shortName": null,
+     "value": 108
+    },
+    {
+     "name": "F18",
+     "code": "KC_F18",
+     "title": null,
+     "shortName": null,
+     "value": 109
+    },
+    {
+     "name": "F19",
+     "code": "KC_F19",
+     "title": null,
+     "shortName": null,
+     "value": 110
+    },
+    {
+     "name": "F20",
+     "code": "KC_F20",
+     "title": null,
+     "shortName": null,
+     "value": 111
+    },
+    {
+     "name": "F21",
+     "code": "KC_F21",
+     "title": null,
+     "shortName": null,
+     "value": 112
+    },
+    {
+     "name": "F22",
+     "code": "KC_F22",
+     "title": null,
+     "shortName": null,
+     "value": 113
+    },
+    {
+     "name": "F23",
+     "code": "KC_F23",
+     "title": null,
+     "shortName": null,
+     "value": 114
+    },
+    {
+     "name": "F24",
+     "code": "KC_F24",
+     "title": null,
+     "shortName": null,
+     "value": 115
+    },
+    {
+     "name": "Mouse ↑",
+     "code": "KC_MS_UP",
+     "title": null,
+     "shortName": null,
+     "value": 205
+    },
+    {
+     "name": "Mouse ↓",
+     "code": "KC_MS_DOWN",
+     "title": null,
+     "shortName": null,
+     "value": 206
+    },
+    {
+     "name": "Mouse ←",
+     "code": "KC_MS_LEFT",
+     "title": null,
+     "shortName": null,
+     "value": 207
+    },
+    {
+     "name": "Mouse →",
+     "code": "KC_MS_RIGHT",
+     "title": null,
+     "shortName": null,
+     "value": 208
+    },
+    {
+     "name": "Mouse Btn1",
+     "code": "KC_MS_BTN1",
+     "title": null,
+     "shortName": null,
+     "value": 209
+    },
+    {
+     "name": "Mouse Btn2",
+     "code": "KC_MS_BTN2",
+     "title": null,
+     "shortName": null,
+     "value": 210
+    },
+    {
+     "name": "Mouse Btn3",
+     "code": "KC_MS_BTN3",
+     "title": null,
+     "shortName": null,
+     "value": 211
+    },
+    {
+     "name": "Mouse Btn4",
+     "code": "KC_MS_BTN4",
+     "title": null,
+     "shortName": null,
+     "value": 212
+    },
+    {
+     "name": "Mouse Btn5",
+     "code": "KC_MS_BTN5",
+     "title": null,
+     "shortName": null,
+     "value": 213
+    },
+    {
+     "name": "Mouse Btn6",
+     "code": "KC_MS_BTN6",
+     "title": null,
+     "shortName": null,
+     "value": 214
+    },
+    {
+     "name": "Mouse Btn7",
+     "code": "KC_MS_BTN7",
+     "title": null,
+     "shortName": null,
+     "value": 215
+    },
+    {
+     "name": "Mouse Btn8",
+     "code": "KC_MS_BTN8",
+     "title": null,
+     "shortName": null,
+     "value": 216
+    },
+    {
+     "name": "Mouse Wh ↑",
+     "code": "KC_MS_WH_UP",
+     "title": null,
+     "shortName": null,
+     "value": 217
+    },
+    {
+     "name": "Mouse Wh ↓",
+     "code": "KC_MS_WH_DOWN",
+     "title": null,
+     "shortName": null,
+     "value": 218
+    },
+    {
+     "name": "Mouse Wh ←",
+     "code": "KC_MS_WH_LEFT",
+     "title": null,
+     "shortName": null,
+     "value": 219
+    },
+    {
+     "name": "Mouse Wh →",
+     "code": "KC_MS_WH_RIGHT",
+     "title": null,
+     "shortName": null,
+     "value": 220
+    },
+    {
+     "name": "Mouse Acc0",
+     "code": "KC_MS_ACCEL0",
+     "title": null,
+     "shortName": null,
+     "value": 221
+    },
+    {
+     "name": "Mouse Acc1",
+     "code": "KC_MS_ACCEL1",
+     "title": null,
+     "shortName": null,
+     "value": 222
+    },
+    {
+     "name": "Mouse Acc2",
+     "code": "KC_MS_ACCEL2",
+     "title": null,
+     "shortName": null,
+     "value": 223
+    },
+    {
+     "name": "Audio On",
+     "code": "AU_ON",
+     "title": null,
+     "shortName": null,
+     "value": 29824
+    },
+    {
+     "name": "Audio Off",
+     "code": "AU_OFF",
+     "title": null,
+     "shortName": null,
+     "value": 29825
+    },
+    {
+     "name": "Audio Toggle",
+     "code": "AU_TOG",
+     "title": null,
+     "shortName": null,
+     "value": 29826
+    },
+    {
+     "name": "Clicky Toggle",
+     "code": "CLICKY_TOGGLE",
+     "title": null,
+     "shortName": null,
+     "value": 29834
+    },
+    {
+     "name": "Clicky Enable",
+     "code": "CLICKY_ENABLE",
+     "title": null,
+     "shortName": null,
+     "value": 29835
+    },
+    {
+     "name": "Clicky Disable",
+     "code": "CLICKY_DISABLE",
+     "title": null,
+     "shortName": null,
+     "value": 29836
+    },
+    {
+     "name": "Clicky Up",
+     "code": "CLICKY_UP",
+     "title": null,
+     "shortName": null,
+     "value": 29837
+    },
+    {
+     "name": "Clicky Down",
+     "code": "CLICKY_DOWN",
+     "title": null,
+     "shortName": null,
+     "value": 29838
+    },
+    {
+     "name": "Clicky Reset",
+     "code": "CLICKY_RESET",
+     "title": null,
+     "shortName": null,
+     "value": 29839
+    },
+    {
+     "name": "Music On",
+     "code": "MU_ON",
+     "title": null,
+     "shortName": null,
+     "value": 29840
+    },
+    {
+     "name": "Music Off",
+     "code": "MU_OFF",
+     "title": null,
+     "shortName": null,
+     "value": 29841
+    },
+    {
+     "name": "Music Toggle",
+     "code": "MU_TOG",
+     "title": null,
+     "shortName": null,
+     "value": 29842
+    },
+    {
+     "name": "Music Mode",
+     "code": "MU_MOD",
+     "title": null,
+     "shortName": null,
+     "value": 29843
+    }
+   ]
+  },
+  {
+   "id": "qmk_lighting",
+   "label": "Lighting",
+   "keycodes": [
+    {
+     "name": "BL Toggle",
+     "code": "BL_TOGG",
+     "title": null,
+     "shortName": null,
+     "value": 30722
+    },
+    {
+     "name": "BL On",
+     "code": "BL_ON",
+     "title": null,
+     "shortName": null,
+     "value": 30720
+    },
+    {
+     "name": "BL Off",
+     "code": "BL_OFF",
+     "title": null,
+     "shortName": "BL Off",
+     "value": 30721
+    },
+    {
+     "name": "BL -",
+     "code": "BL_DEC",
+     "title": null,
+     "shortName": null,
+     "value": 30723
+    },
+    {
+     "name": "BL +",
+     "code": "BL_INC",
+     "title": null,
+     "shortName": null,
+     "value": 30724
+    },
+    {
+     "name": "BL Cycle",
+     "code": "BL_STEP",
+     "title": null,
+     "shortName": null,
+     "value": 30725
+    },
+    {
+     "name": "BR Toggle",
+     "code": "BL_BRTG",
+     "title": null,
+     "shortName": null,
+     "value": 30726
+    },
+    {
+     "name": "RGB Toggle",
+     "code": "RGB_TOG",
+     "title": null,
+     "shortName": null,
+     "value": 30752
+    },
+    {
+     "name": "RGB Mode -",
+     "code": "RGB_RMOD",
+     "title": null,
+     "shortName": null,
+     "value": 30754
+    },
+    {
+     "name": "RGB Mode +",
+     "code": "RGB_MOD",
+     "title": null,
+     "shortName": null,
+     "value": 30753
+    },
+    {
+     "name": "Hue -",
+     "code": "RGB_HUD",
+     "title": null,
+     "shortName": null,
+     "value": 30756
+    },
+    {
+     "name": "Hue +",
+     "code": "RGB_HUI",
+     "title": null,
+     "shortName": null,
+     "value": 30755
+    },
+    {
+     "name": "Sat -",
+     "code": "RGB_SAD",
+     "title": null,
+     "shortName": null,
+     "value": 30758
+    },
+    {
+     "name": "Sat +",
+     "code": "RGB_SAI",
+     "title": null,
+     "shortName": null,
+     "value": 30757
+    },
+    {
+     "name": "Bright -",
+     "code": "RGB_VAD",
+     "title": null,
+     "shortName": null,
+     "value": 30760
+    },
+    {
+     "name": "Bright +",
+     "code": "RGB_VAI",
+     "title": null,
+     "shortName": null,
+     "value": 30759
+    },
+    {
+     "name": "Effect Speed-",
+     "code": "RGB_SPD",
+     "title": null,
+     "shortName": null,
+     "value": 30762
+    },
+    {
+     "name": "Effect Speed+",
+     "code": "RGB_SPI",
+     "title": null,
+     "shortName": null,
+     "value": 30761
+    },
+    {
+     "name": "RGB Mode P",
+     "code": "RGB_M_P",
+     "title": "Plain",
+     "shortName": null,
+     "value": 30763
+    },
+    {
+     "name": "RGB Mode B",
+     "code": "RGB_M_B",
+     "title": "Breathe",
+     "shortName": null,
+     "value": 30764
+    },
+    {
+     "name": "RGB Mode R",
+     "code": "RGB_M_R",
+     "title": "Rainbow",
+     "shortName": null,
+     "value": 30765
+    },
+    {
+     "name": "RGB Mode SW",
+     "code": "RGB_M_SW",
+     "title": "Swirl",
+     "shortName": null,
+     "value": 30766
+    },
+    {
+     "name": "RGB Mode SN",
+     "code": "RGB_M_SN",
+     "title": "Snake",
+     "shortName": null,
+     "value": 30767
+    },
+    {
+     "name": "RGB Mode K",
+     "code": "RGB_M_K",
+     "title": "Knight",
+     "shortName": null,
+     "value": 30768
+    },
+    {
+     "name": "RGB Mode X",
+     "code": "RGB_M_X",
+     "title": "Xmas",
+     "shortName": null,
+     "value": 30769
+    },
+    {
+     "name": "RGB Mode G",
+     "code": "RGB_M_G",
+     "title": "Gradient",
+     "shortName": null,
+     "value": 30770
+    },
+    {
+     "name": "UG Toggle",
+     "code": "UG_TOGG",
+     "title": null,
+     "shortName": null,
+     "value": 0
+    },
+    {
+     "name": "UG Mode +",
+     "code": "UG_NEXT",
+     "title": null,
+     "shortName": null,
+     "value": 0
+    },
+    {
+     "name": "UG Mode -",
+     "code": "UG_PREV",
+     "title": null,
+     "shortName": null,
+     "value": 0
+    },
+    {
+     "name": "UG Hue +",
+     "code": "UG_HUEU",
+     "title": null,
+     "shortName": null,
+     "value": 0
+    },
+    {
+     "name": "UG Hue -",
+     "code": "UG_HUED",
+     "title": null,
+     "shortName": null,
+     "value": 0
+    },
+    {
+     "name": "UG Sat +",
+     "code": "UG_SATU",
+     "title": null,
+     "shortName": null,
+     "value": 0
+    },
+    {
+     "name": "UG Sat -",
+     "code": "UG_SATD",
+     "title": null,
+     "shortName": null,
+     "value": 0
+    },
+    {
+     "name": "UG Bright +",
+     "code": "UG_VALU",
+     "title": null,
+     "shortName": null,
+     "value": 0
+    },
+    {
+     "name": "UG Bright -",
+     "code": "UG_VALD",
+     "title": null,
+     "shortName": null,
+     "value": 0
+    },
+    {
+     "name": "UG Speed +",
+     "code": "UG_SPDU",
+     "title": null,
+     "shortName": null,
+     "value": 0
+    },
+    {
+     "name": "UG Speed -",
+     "code": "UG_SPDD",
+     "title": null,
+     "shortName": null,
+     "value": 0
+    },
+    {
+     "name": "RM Toggle",
+     "code": "RM_TOGG",
+     "title": null,
+     "shortName": null,
+     "value": 30786
+    },
+    {
+     "name": "RM Mode +",
+     "code": "RM_NEXT",
+     "title": null,
+     "shortName": null,
+     "value": 30787
+    },
+    {
+     "name": "RM Mode -",
+     "code": "RM_PREV",
+     "title": null,
+     "shortName": null,
+     "value": 30788
+    },
+    {
+     "name": "RM Hue +",
+     "code": "RM_HUEU",
+     "title": null,
+     "shortName": null,
+     "value": 30789
+    },
+    {
+     "name": "RM Hue -",
+     "code": "RM_HUED",
+     "title": null,
+     "shortName": null,
+     "value": 30790
+    },
+    {
+     "name": "RM Sat +",
+     "code": "RM_SATU",
+     "title": null,
+     "shortName": null,
+     "value": 30791
+    },
+    {
+     "name": "RM Sat -",
+     "code": "RM_SATD",
+     "title": null,
+     "shortName": null,
+     "value": 30792
+    },
+    {
+     "name": "RM Bright +",
+     "code": "RM_VALU",
+     "title": null,
+     "shortName": null,
+     "value": 30793
+    },
+    {
+     "name": "RM Bright -",
+     "code": "RM_VALD",
+     "title": null,
+     "shortName": null,
+     "value": 30794
+    },
+    {
+     "name": "RM Speed +",
+     "code": "RM_SPDU",
+     "title": null,
+     "shortName": null,
+     "value": 30795
+    },
+    {
+     "name": "RM Speed -",
+     "code": "RM_SPDD",
+     "title": null,
+     "shortName": null,
+     "value": 30796
+    }
+   ]
+  },
+  {
+   "id": "custom",
+   "label": "Custom",
+   "keycodes": [
+    {
+     "name": "CUSTOM(0)",
+     "code": "CUSTOM(0)",
+     "title": "Custom Keycode 0",
+     "shortName": null,
+     "value": 32256
+    },
+    {
+     "name": "CUSTOM(1)",
+     "code": "CUSTOM(1)",
+     "title": "Custom Keycode 1",
+     "shortName": null,
+     "value": 32257
+    },
+    {
+     "name": "CUSTOM(2)",
+     "code": "CUSTOM(2)",
+     "title": "Custom Keycode 2",
+     "shortName": null,
+     "value": 32258
+    },
+    {
+     "name": "CUSTOM(3)",
+     "code": "CUSTOM(3)",
+     "title": "Custom Keycode 3",
+     "shortName": null,
+     "value": 32259
+    },
+    {
+     "name": "CUSTOM(4)",
+     "code": "CUSTOM(4)",
+     "title": "Custom Keycode 4",
+     "shortName": null,
+     "value": 32260
+    },
+    {
+     "name": "CUSTOM(5)",
+     "code": "CUSTOM(5)",
+     "title": "Custom Keycode 5",
+     "shortName": null,
+     "value": 32261
+    },
+    {
+     "name": "CUSTOM(6)",
+     "code": "CUSTOM(6)",
+     "title": "Custom Keycode 6",
+     "shortName": null,
+     "value": 32262
+    },
+    {
+     "name": "CUSTOM(7)",
+     "code": "CUSTOM(7)",
+     "title": "Custom Keycode 7",
+     "shortName": null,
+     "value": 32263
+    },
+    {
+     "name": "CUSTOM(8)",
+     "code": "CUSTOM(8)",
+     "title": "Custom Keycode 8",
+     "shortName": null,
+     "value": 32264
+    },
+    {
+     "name": "CUSTOM(9)",
+     "code": "CUSTOM(9)",
+     "title": "Custom Keycode 9",
+     "shortName": null,
+     "value": 32265
+    },
+    {
+     "name": "CUSTOM(10)",
+     "code": "CUSTOM(10)",
+     "title": "Custom Keycode 10",
+     "shortName": null,
+     "value": 32266
+    },
+    {
+     "name": "CUSTOM(11)",
+     "code": "CUSTOM(11)",
+     "title": "Custom Keycode 11",
+     "shortName": null,
+     "value": 32267
+    },
+    {
+     "name": "CUSTOM(12)",
+     "code": "CUSTOM(12)",
+     "title": "Custom Keycode 12",
+     "shortName": null,
+     "value": 32268
+    },
+    {
+     "name": "CUSTOM(13)",
+     "code": "CUSTOM(13)",
+     "title": "Custom Keycode 13",
+     "shortName": null,
+     "value": 32269
+    },
+    {
+     "name": "CUSTOM(14)",
+     "code": "CUSTOM(14)",
+     "title": "Custom Keycode 14",
+     "shortName": null,
+     "value": 32270
+    },
+    {
+     "name": "CUSTOM(15)",
+     "code": "CUSTOM(15)",
+     "title": "Custom Keycode 15",
+     "shortName": null,
+     "value": 32271
+    }
+   ]
+  }
+ ],
+ "named": {
+  "KC_NO": 0,
+  "KC_TRNS": 1,
+  "KC_A": 4,
+  "KC_B": 5,
+  "KC_C": 6,
+  "KC_D": 7,
+  "KC_E": 8,
+  "KC_F": 9,
+  "KC_G": 10,
+  "KC_H": 11,
+  "KC_I": 12,
+  "KC_J": 13,
+  "KC_K": 14,
+  "KC_L": 15,
+  "KC_M": 16,
+  "KC_N": 17,
+  "KC_O": 18,
+  "KC_P": 19,
+  "KC_Q": 20,
+  "KC_R": 21,
+  "KC_S": 22,
+  "KC_T": 23,
+  "KC_U": 24,
+  "KC_V": 25,
+  "KC_W": 26,
+  "KC_X": 27,
+  "KC_Y": 28,
+  "KC_Z": 29,
+  "KC_1": 30,
+  "KC_2": 31,
+  "KC_3": 32,
+  "KC_4": 33,
+  "KC_5": 34,
+  "KC_6": 35,
+  "KC_7": 36,
+  "KC_8": 37,
+  "KC_9": 38,
+  "KC_0": 39,
+  "KC_ENT": 40,
+  "KC_ESC": 41,
+  "KC_BSPC": 42,
+  "KC_TAB": 43,
+  "KC_SPC": 44,
+  "KC_MINS": 45,
+  "KC_EQL": 46,
+  "KC_LBRC": 47,
+  "KC_RBRC": 48,
+  "KC_BSLS": 49,
+  "KC_NUHS": 50,
+  "KC_SCLN": 51,
+  "KC_QUOT": 52,
+  "KC_GRV": 53,
+  "KC_COMM": 54,
+  "KC_DOT": 55,
+  "KC_SLSH": 56,
+  "KC_CAPS": 57,
+  "KC_F1": 58,
+  "KC_F2": 59,
+  "KC_F3": 60,
+  "KC_F4": 61,
+  "KC_F5": 62,
+  "KC_F6": 63,
+  "KC_F7": 64,
+  "KC_F8": 65,
+  "KC_F9": 66,
+  "KC_F10": 67,
+  "KC_F11": 68,
+  "KC_F12": 69,
+  "KC_PSCR": 70,
+  "KC_SLCK": 71,
+  "KC_PAUS": 72,
+  "KC_INS": 73,
+  "KC_HOME": 74,
+  "KC_PGUP": 75,
+  "KC_DEL": 76,
+  "KC_END": 77,
+  "KC_PGDN": 78,
+  "KC_RGHT": 79,
+  "KC_LEFT": 80,
+  "KC_DOWN": 81,
+  "KC_UP": 82,
+  "KC_NLCK": 83,
+  "KC_PSLS": 84,
+  "KC_PAST": 85,
+  "KC_PMNS": 86,
+  "KC_PPLS": 87,
+  "KC_PENT": 88,
+  "KC_P1": 89,
+  "KC_P2": 90,
+  "KC_P3": 91,
+  "KC_P4": 92,
+  "KC_P5": 93,
+  "KC_P6": 94,
+  "KC_P7": 95,
+  "KC_P8": 96,
+  "KC_P9": 97,
+  "KC_P0": 98,
+  "KC_PDOT": 99,
+  "KC_NUBS": 100,
+  "KC_APP": 101,
+  "KC_POWER": 102,
+  "KC_PEQL": 103,
+  "KC_F13": 104,
+  "KC_F14": 105,
+  "KC_F15": 106,
+  "KC_F16": 107,
+  "KC_F17": 108,
+  "KC_F18": 109,
+  "KC_F19": 110,
+  "KC_F20": 111,
+  "KC_F21": 112,
+  "KC_F22": 113,
+  "KC_F23": 114,
+  "KC_F24": 115,
+  "KC_EXECUTE": 116,
+  "KC_HELP": 117,
+  "KC_MENU": 118,
+  "KC_SELECT": 119,
+  "KC_STOP": 120,
+  "KC_AGAIN": 121,
+  "KC_UNDO": 122,
+  "KC_CUT": 123,
+  "KC_COPY": 124,
+  "KC_PASTE": 125,
+  "KC_FIND": 126,
+  "KC_LCAP": 130,
+  "KC_LNUM": 131,
+  "KC_LSCR": 132,
+  "KC_PCMM": 133,
+  "KC_KP_EQUAL_AS400": 134,
+  "KC_RO": 135,
+  "KC_KANA": 136,
+  "KC_JYEN": 137,
+  "KC_HENK": 138,
+  "KC_MHEN": 139,
+  "KC_INT6": 140,
+  "KC_INT7": 141,
+  "KC_INT8": 142,
+  "KC_INT9": 143,
+  "KC_HAEN": 144,
+  "KC_HANJ": 145,
+  "KC_LANG3": 146,
+  "KC_LANG4": 147,
+  "KC_LANG5": 148,
+  "KC_LANG6": 149,
+  "KC_LANG7": 150,
+  "KC_LANG8": 151,
+  "KC_LANG9": 152,
+  "KC_ERAS": 153,
+  "KC_SYSREQ": 154,
+  "KC_CANCEL": 155,
+  "KC_CLR": 156,
+  "KC_CLEAR": 156,
+  "KC_PRIOR": 157,
+  "KC_OUT": 160,
+  "KC_OPER": 161,
+  "KC_CLEAR_AGAIN": 162,
+  "KC_CRSEL": 163,
+  "KC_EXSEL": 164,
+  "KC_PWR": 165,
+  "KC_SLEP": 166,
+  "KC_WAKE": 167,
+  "KC_MUTE": 168,
+  "KC_VOLU": 169,
+  "KC_VOLD": 170,
+  "KC_MNXT": 171,
+  "KC_MPRV": 172,
+  "KC_MSTP": 173,
+  "KC_MPLY": 174,
+  "KC_MSEL": 175,
+  "KC_EJCT": 176,
+  "KC_MAIL": 177,
+  "KC_CALC": 178,
+  "KC_MYCM": 179,
+  "KC_WWW_SEARCH": 180,
+  "KC_WWW_HOME": 181,
+  "KC_WWW_BACK": 182,
+  "KC_WWW_FORWARD": 183,
+  "KC_WWW_STOP": 184,
+  "KC_WWW_REFRESH": 185,
+  "KC_WWW_FAVORITES": 186,
+  "KC_MFFD": 187,
+  "KC_MRWD": 188,
+  "KC_BRIU": 189,
+  "KC_BRID": 190,
+  "KC_MCTL": 193,
+  "KC_LPAD": 194,
+  "KC_MS_UP": 205,
+  "KC_MS_DOWN": 206,
+  "KC_MS_LEFT": 207,
+  "KC_MS_RIGHT": 208,
+  "KC_MS_BTN1": 209,
+  "KC_MS_BTN2": 210,
+  "KC_MS_BTN3": 211,
+  "KC_MS_BTN4": 212,
+  "KC_MS_BTN5": 213,
+  "KC_MS_BTN6": 214,
+  "KC_MS_BTN7": 215,
+  "KC_MS_BTN8": 216,
+  "KC_MS_WH_UP": 217,
+  "KC_MS_WH_DOWN": 218,
+  "KC_MS_WH_LEFT": 219,
+  "KC_MS_WH_RIGHT": 220,
+  "KC_MS_ACCEL0": 221,
+  "KC_MS_ACCEL1": 222,
+  "KC_MS_ACCEL2": 223,
+  "KC_LCTL": 224,
+  "KC_LSFT": 225,
+  "KC_LALT": 226,
+  "KC_LGUI": 227,
+  "KC_RCTL": 228,
+  "KC_RSFT": 229,
+  "KC_RALT": 230,
+  "KC_RGUI": 231,
+  "RESET": 31744,
+  "DEBUG": 31746,
+  "MAGIC_TOGGLE_NKRO": 28691,
+  "KC_GESC": 31766,
+  "KC_ASUP": 31761,
+  "KC_ASDN": 31760,
+  "KC_ASRP": 31762,
+  "KC_ASTG": 31765,
+  "KC_ASON": 31763,
+  "KC_ASOFF": 31764,
+  "AU_ON": 29824,
+  "AU_OFF": 29825,
+  "AU_TOG": 29826,
+  "CLICKY_TOGGLE": 29834,
+  "CLICKY_ENABLE": 29835,
+  "CLICKY_DISABLE": 29836,
+  "CLICKY_UP": 29837,
+  "CLICKY_DOWN": 29838,
+  "CLICKY_RESET": 29839,
+  "MU_ON": 29840,
+  "MU_OFF": 29841,
+  "MU_TOG": 29842,
+  "MU_MOD": 29843,
+  "MI_ON": 28928,
+  "MI_OFF": 28929,
+  "MI_TOG": 28930,
+  "MI_C": 28944,
+  "MI_Cs": 28945,
+  "MI_D": 28946,
+  "MI_Ds": 28947,
+  "MI_E": 28948,
+  "MI_F": 28949,
+  "MI_Fs": 28950,
+  "MI_G": 28951,
+  "MI_Gs": 28952,
+  "MI_A": 28953,
+  "MI_As": 28954,
+  "MI_B": 28955,
+  "MI_C_1": 28960,
+  "MI_Cs_1": 28961,
+  "MI_D_1": 28962,
+  "MI_Ds_1": 28963,
+  "MI_E_1": 28964,
+  "MI_F_1": 28965,
+  "MI_Fs_1": 28966,
+  "MI_G_1": 28967,
+  "MI_Gs_1": 28968,
+  "MI_A_1": 28969,
+  "MI_As_1": 28970,
+  "MI_B_1": 28971,
+  "MI_C_2": 28976,
+  "MI_Cs_2": 28977,
+  "MI_D_2": 28978,
+  "MI_Ds_2": 28979,
+  "MI_E_2": 28980,
+  "MI_F_2": 28981,
+  "MI_Fs_2": 28982,
+  "MI_G_2": 28983,
+  "MI_Gs_2": 28984,
+  "MI_A_2": 28985,
+  "MI_As_2": 28986,
+  "MI_B_2": 28987,
+  "MI_C_3": 28992,
+  "MI_Cs_3": 28993,
+  "MI_D_3": 28994,
+  "MI_Ds_3": 28995,
+  "MI_E_3": 28996,
+  "MI_F_3": 28997,
+  "MI_Fs_3": 28998,
+  "MI_G_3": 28999,
+  "MI_Gs_3": 29000,
+  "MI_A_3": 29001,
+  "MI_As_3": 29002,
+  "MI_B_3": 29003,
+  "MI_C_4": 29008,
+  "MI_Cs_4": 29009,
+  "MI_D_4": 29010,
+  "MI_Ds_4": 29011,
+  "MI_E_4": 29012,
+  "MI_F_4": 29013,
+  "MI_Fs_4": 29014,
+  "MI_G_4": 29015,
+  "MI_Gs_4": 29016,
+  "MI_A_4": 29017,
+  "MI_As_4": 29018,
+  "MI_B_4": 29019,
+  "MI_C_5": 29024,
+  "MI_Cs_5": 29025,
+  "MI_D_5": 29026,
+  "MI_Ds_5": 29027,
+  "MI_E_5": 29028,
+  "MI_F_5": 29029,
+  "MI_Fs_5": 29030,
+  "MI_G_5": 29031,
+  "MI_Gs_5": 29032,
+  "MI_A_5": 29033,
+  "MI_As_5": 29034,
+  "MI_B_5": 29035,
+  "MI_OCT_N2": 29040,
+  "MI_OCT_N1": 29041,
+  "MI_OCT_0": 29042,
+  "MI_OCT_1": 29043,
+  "MI_OCT_2": 29044,
+  "MI_OCT_3": 29045,
+  "MI_OCT_4": 29046,
+  "MI_OCT_5": 29047,
+  "MI_OCT_6": 29048,
+  "MI_OCT_7": 29049,
+  "MI_OCTD": 29050,
+  "MI_OCTU": 29051,
+  "MI_TRNS_N6": 29056,
+  "MI_TRNS_N5": 29057,
+  "MI_TRNS_N4": 29058,
+  "MI_TRNS_N3": 29059,
+  "MI_TRNS_N2": 29060,
+  "MI_TRNS_N1": 29061,
+  "MI_TRNS_0": 29062,
+  "MI_TRNS_1": 29063,
+  "MI_TRNS_2": 29064,
+  "MI_TRNS_3": 29065,
+  "MI_TRNS_4": 29066,
+  "MI_TRNS_5": 29067,
+  "MI_TRNS_6": 29068,
+  "MI_TRNSD": 29069,
+  "MI_TRNSU": 29070,
+  "MI_VEL_0": 29072,
+  "MI_VEL_1": 29073,
+  "MI_VEL_2": 29074,
+  "MI_VEL_3": 29075,
+  "MI_VEL_4": 29076,
+  "MI_VEL_5": 29077,
+  "MI_VEL_6": 29078,
+  "MI_VEL_7": 29079,
+  "MI_VEL_8": 29080,
+  "MI_VEL_9": 29081,
+  "MI_VEL_10": 29082,
+  "MI_VELD": 29083,
+  "MI_VELU": 29084,
+  "MI_CH1": 29088,
+  "MI_CH2": 29089,
+  "MI_CH3": 29090,
+  "MI_CH4": 29091,
+  "MI_CH5": 29092,
+  "MI_CH6": 29093,
+  "MI_CH7": 29094,
+  "MI_CH8": 29095,
+  "MI_CH9": 29096,
+  "MI_CH10": 29097,
+  "MI_CH11": 29098,
+  "MI_CH12": 29099,
+  "MI_CH13": 29100,
+  "MI_CH14": 29101,
+  "MI_CH15": 29102,
+  "MI_CH16": 29103,
+  "MI_CHD": 29104,
+  "MI_CHU": 29105,
+  "MI_ALLOFF": 29120,
+  "MI_SUST": 29121,
+  "MI_PORT": 29122,
+  "MI_SOST": 29123,
+  "MI_SOFT": 29124,
+  "MI_LEG": 29125,
+  "MI_MOD": 29126,
+  "MI_MODSD": 29127,
+  "MI_MODSU": 29128,
+  "MI_BENDD": 29129,
+  "MI_BENDU": 29130,
+  "BL_ON": 30720,
+  "BL_OFF": 30721,
+  "BL_DEC": 30723,
+  "BL_INC": 30724,
+  "BL_TOGG": 30722,
+  "BL_STEP": 30725,
+  "BL_BRTG": 30726,
+  "RGB_TOG": 30752,
+  "RGB_MOD": 30753,
+  "RGB_RMOD": 30754,
+  "RGB_HUI": 30755,
+  "RGB_HUD": 30756,
+  "RGB_SAI": 30757,
+  "RGB_SAD": 30758,
+  "RGB_VAI": 30759,
+  "RGB_VAD": 30760,
+  "RGB_SPI": 30761,
+  "RGB_SPD": 30762,
+  "RGB_M_P": 30763,
+  "RGB_M_B": 30764,
+  "RGB_M_R": 30765,
+  "RGB_M_SW": 30766,
+  "RGB_M_SN": 30767,
+  "RGB_M_K": 30768,
+  "RGB_M_X": 30769,
+  "RGB_M_G": 30770,
+  "RGB_MODE_RGBTEST": 30771,
+  "RM_ON": 30784,
+  "RM_OFF": 30785,
+  "RM_TOGG": 30786,
+  "RM_NEXT": 30787,
+  "RM_PREV": 30788,
+  "RM_HUEU": 30789,
+  "RM_HUED": 30790,
+  "RM_SATU": 30791,
+  "RM_SATD": 30792,
+  "RM_VALU": 30793,
+  "RM_VALD": 30794,
+  "RM_SPDU": 30795,
+  "RM_SPDD": 30796,
+  "VLK_TOG": 31767,
+  "KC_LSPO": 31770,
+  "KC_RSPC": 31771,
+  "KC_SFTENT": 31774,
+  "OUT_AUTO": 31776,
+  "OUT_USB": 31777,
+  "QK_CLEAR_EEPROM": 31747,
+  "HPT_ON": 31808,
+  "HPT_OFF": 31809,
+  "HPT_TOG": 31810,
+  "HPT_RST": 31811,
+  "HPT_FBK": 31812,
+  "HPT_BUZ": 31813,
+  "HPT_MODI": 31814,
+  "HPT_MODD": 31815,
+  "HPT_CONT": 31816,
+  "HPT_CONI": 31817,
+  "HPT_COND": 31818,
+  "HPT_DWLI": 31819,
+  "HPT_DWLD": 31820,
+  "KC_LCPO": 31768,
+  "KC_RCPC": 31769,
+  "KC_LAPO": 31772,
+  "KC_RAPC": 31773,
+  "CMB_ON": 31824,
+  "CMB_OFF": 31825,
+  "CMB_TOG": 31826,
+  "MAGIC_SWAP_LCTL_LGUI": 28695,
+  "MAGIC_SWAP_RCTL_RGUI": 28697,
+  "MAGIC_UNSWAP_LCTL_LGUI": 28696,
+  "MAGIC_UNSWAP_RCTL_RGUI": 28698,
+  "MAGIC_SWAP_CTL_GUI": 28699,
+  "MAGIC_UNSWAP_CTL_GUI": 28700,
+  "MAGIC_TOGGLE_CTL_GUI": 28701,
+  "MAGIC_SWAP_LALT_LGUI": 28677,
+  "MAGIC_UNSWAP_LALT_LGUI": 28678,
+  "MAGIC_SWAP_RALT_RGUI": 28679,
+  "MAGIC_UNSWAP_RALT_RGUI": 28680,
+  "MAGIC_SWAP_ALT_GUI": 28692,
+  "MAGIC_UNSWAP_ALT_GUI": 28693,
+  "MAGIC_TOGGLE_ALT_GUI": 28694,
+  "MAGIC_GUI_ON": 28681,
+  "MAGIC_GUI_OFF": 28682,
+  "MAGIC_TOGGLE_GUI": 28683,
+  "MAGIC_EE_HANDS_LEFT": 28702,
+  "MAGIC_EE_HANDS_RIGHT": 28703,
+  "DYN_REC_START1": 31827,
+  "DYN_REC_START2": 31828,
+  "DYN_REC_STOP": 31829,
+  "DYN_MACRO_PLAY1": 31830,
+  "DYN_MACRO_PLAY2": 31831,
+  "FN_MO13": 31863,
+  "FN_MO23": 31864
+ },
+ "consts": {
+  "_QK_MODS": 256,
+  "_QK_MODS_MAX": 8191,
+  "_QK_MOD_TAP": 8192,
+  "_QK_MOD_TAP_MAX": 16383,
+  "_QK_LAYER_TAP": 16384,
+  "_QK_LAYER_TAP_MAX": 20479,
+  "_QK_LAYER_MOD": 20480,
+  "_QK_LAYER_MOD_MAX": 20991,
+  "_QK_TO": 20992,
+  "_QK_TO_MAX": 21023,
+  "_QK_MOMENTARY": 21024,
+  "_QK_MOMENTARY_MAX": 21055,
+  "_QK_DEF_LAYER": 21056,
+  "_QK_DEF_LAYER_MAX": 21087,
+  "_QK_TOGGLE_LAYER": 21088,
+  "_QK_TOGGLE_LAYER_MAX": 21119,
+  "_QK_ONE_SHOT_LAYER": 21120,
+  "_QK_ONE_SHOT_LAYER_MAX": 21151,
+  "_QK_ONE_SHOT_MOD": 21152,
+  "_QK_ONE_SHOT_MOD_MAX": 21183,
+  "_QK_LAYER_TAP_TOGGLE": 21184,
+  "_QK_LAYER_TAP_TOGGLE_MAX": 21215,
+  "_QK_LAYER_MOD_MASK": 31,
+  "_QK_MACRO": 30464,
+  "_QK_MACRO_MAX": 30591,
+  "_QK_KB": 32256,
+  "_QK_KB_MAX": 32511
+ }
+}

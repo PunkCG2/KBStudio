@@ -1,0 +1,37 @@
+﻿<UserControl x:Class="H83Studio.App.Controls.Ak992KeysPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:H83Studio.App.Controls"
+             xmlns:l="clr-namespace:H83Studio.App">
+    <DockPanel Margin="8">
+        <DockPanel DockPanel.Dock="Top" Margin="0,4,0,10">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="ResendButton" Content="{l:Tr 'Volver a enviar', 'Resend'}" Click="Resend_Click"
+                        ToolTip="{l:Tr 'Escribe otra vez en el teclado todas las teclas que muestra la app (útil si lo cambiaste con otro programa o lo restableciste con Fn+Espacio)', 'Rewrites to the keyboard all the keys the app shows (useful if you changed it with another program or reset it with Fn+Space)'}" />
+                <Button x:Name="FactoryButton" Content="{l:Tr 'Restablecer teclas de fábrica', 'Reset keys to factory'}" Margin="6,0,0,0" Click="Factory_Click"
+                        ToolTip="{l:Tr 'Devuelve todas las teclas a su función original. No toca la iluminación ni los emparejamientos.', 'Returns all keys to their original function. Does not touch lighting or pairings.'}" />
+            </StackPanel>
+            <TextBlock x:Name="SelectionText" VerticalAlignment="Center" Text="{l:Tr 'Haz clic en una tecla para cambiarla.', 'Click a key to change it.'}" Opacity="0.85" />
+        </DockPanel>
+        <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,10"
+                   Text="{l:Tr 'Los cambios se escriben en el teclado al instante. El AK992 no permite leer qué tiene asignado: la app recuerda lo último que escribió. La capa Fn (multimedia, luces, Bluetooth) la gestiona el teclado y no se puede cambiar.', 'Changes are written to the keyboard instantly. The AK992 cannot be read back: the app remembers the last thing it wrote. The Fn layer (media, lighting, Bluetooth) is handled by the keyboard and cannot be changed.'}" />
+
+        <Viewbox DockPanel.Dock="Top" StretchDirection="DownOnly" HorizontalAlignment="Center" MaxHeight="380">
+            <c:KeyboardView x:Name="Keyboard" ShowEncoderButtons="False" />
+        </Viewbox>
+
+        <DockPanel Margin="0,12,0,0">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                <TextBlock Text="{l:Tr '🔍 Buscar tecla:', '🔍 Search key:'}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <TextBox x:Name="SearchBox" Width="220" TextChanged="SearchBox_TextChanged" ToolTip="{l:Tr 'Filtra la lista por nombre. Ej: vol, enter, F5', 'Filters the list by name. E.g.: vol, enter, F5'}" />
+                <TextBlock Text="{l:Tr 'Con:', 'With:'}" VerticalAlignment="Center" Margin="20,0,6,0"
+                           ToolTip="{l:Tr 'Marca modificadores para que la tecla elegida los pulse a la vez (ej: Ctrl + C)', 'Check modifiers so the chosen key presses them at the same time (e.g. Ctrl + C)'}" />
+                <CheckBox x:Name="ModCtrl" Content="Ctrl" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <CheckBox x:Name="ModShift" Content="Shift" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <CheckBox x:Name="ModAlt" Content="Alt" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <CheckBox x:Name="ModWin" Content="Win" VerticalAlignment="Center" />
+            </StackPanel>
+            <TabControl x:Name="PickerTabs" />
+        </DockPanel>
+    </DockPanel>
+</UserControl>

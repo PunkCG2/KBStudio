@@ -1,0 +1,75 @@
+﻿<UserControl x:Class="H83Studio.App.Controls.MacroEditor"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:H83Studio.App">
+    <Grid Margin="8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="132" />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Macro list -->
+        <DockPanel Grid.Column="0">
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                <ProgressBar x:Name="UsageBar" Height="6" Maximum="1" />
+                <TextBlock x:Name="UsageText" Margin="0,4,0,8" Opacity="0.8" TextWrapping="Wrap" FontSize="11" />
+                <Button x:Name="SaveButton" Click="Save_Click" HorizontalAlignment="Stretch" ToolTip="{l:Tr 'Guardar todas las macros en el teclado', 'Save all macros to the keyboard'}">
+                    <TextBlock Text="{l:Tr 'Guardar en el teclado', 'Save to keyboard'}" TextWrapping="Wrap" TextAlignment="Center" />
+                </Button>
+                <TextBlock x:Name="DirtyText" Text="{l:Tr 'Hay cambios sin guardar.', 'There are unsaved changes.'}" Foreground="Orange" Margin="0,6,0,0" Visibility="Collapsed" TextWrapping="Wrap" />
+            </StackPanel>
+            <ListBox x:Name="MacroList" SelectionChanged="MacroList_SelectionChanged" HorizontalContentAlignment="Stretch"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+        </DockPanel>
+
+        <!-- Editor -->
+        <DockPanel Grid.Column="2">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <CheckBox x:Name="RecordDelaysBox" Content="{l:Tr 'Grabar pausas', 'Record pauses'}" Margin="0,0,10,0" VerticalAlignment="Center"
+                              ToolTip="{l:Tr 'Guarda las pausas de 100 ms o más entre teclas como bloques «Esperar»', 'Saves pauses of 100 ms or more between keys as &quot;Wait&quot; blocks'}" />
+                    <Button x:Name="RecordButton" Click="Record_Click" MinWidth="120" Focusable="False"
+                            ToolTip="{l:Tr 'Escribe en el teclado y la app convierte lo que haces en bloques. Detén con el ratón.', 'Type on the keyboard and the app turns what you do into blocks. Stop with the mouse.'}" />
+                    <Button Content="{l:Tr 'Vaciar', 'Clear'}" Margin="6,0,0,0" Click="Clear_Click" Focusable="False" />
+                    <ToggleButton x:Name="TextModeToggle" Content="{l:Tr 'Texto avanzado', 'Advanced text'}" Margin="6,0,0,0" Checked="TextMode_Changed" Unchecked="TextMode_Changed"
+                                  ToolTip="{l:Tr 'Ver y editar la macro con la sintaxis de texto de VIA', 'View and edit the macro using the VIA text syntax'}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="TitleText" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBox x:Name="MacroNameBox" Width="240" VerticalAlignment="Center" TextChanged="MacroNameBox_TextChanged"
+                             ToolTip="{l:Tr 'Nombre de la macro (se guarda en este PC). Aparece también en la pestaña Teclas.', 'Macro name (saved on this PC). It also appears in the Keys tab.'}" />
+                    <TextBlock x:Name="NameHint" Text="{l:Tr '← ponle un nombre', '← give it a name'}" Opacity="0.5" VerticalAlignment="Center" Margin="8,0,0,0" IsHitTestVisible="False" />
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Palette -->
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                <TextBlock Text="{l:Tr 'Arrastra un bloque a la secuencia, o haz clic para añadirlo al final:', 'Drag a block to the sequence, or click to add it at the end:'}" Opacity="0.75" Margin="0,0,0,6" />
+                <WrapPanel x:Name="Palette" />
+            </StackPanel>
+
+            <!-- Properties of the selected block -->
+            <Border DockPanel.Dock="Bottom" x:Name="PropertyBorder" Margin="0,10,0,0" Padding="12" CornerRadius="8"
+                    Background="{DynamicResource PanelBrush}" MinHeight="120">
+                <ContentControl x:Name="PropertyHost" />
+            </Border>
+
+            <TextBox DockPanel.Dock="Bottom" x:Name="AdvancedBox" FontFamily="Consolas" Margin="0,10,0,0" Visibility="Collapsed"
+                     TextWrapping="Wrap" AcceptsReturn="False" MinHeight="60" TextChanged="AdvancedBox_TextChanged" />
+
+            <!-- Sequence -->
+            <Border x:Name="SequenceBorder" BorderThickness="1" BorderBrush="{DynamicResource FaintBorderBrush}" CornerRadius="8" Padding="8" AllowDrop="True"
+                    Background="{DynamicResource PanelDeepBrush}" DragOver="Sequence_DragOver" Drop="Sequence_Drop" DragLeave="Sequence_DragLeave"
+                    MouseLeftButtonDown="Sequence_MouseDown">
+                <Grid>
+                    <TextBlock x:Name="EmptyHint" Opacity="0.5" TextWrapping="Wrap" Margin="6" VerticalAlignment="Top"
+                               Text="{l:Tr 'Macro vacía. Arrastra bloques aquí, o pulsa «● Grabar» y escribe en el teclado.', 'Empty macro. Drag blocks here, or press &quot;● Record&quot; and type on the keyboard.'}" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <WrapPanel x:Name="StepsPanel" />
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </DockPanel>
+    </Grid>
+</UserControl>

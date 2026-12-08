@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/H83Studio.App/H83Studio.App.csproj" />
+    <Project Path="src/H83Studio.Core/H83Studio.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/H83Studio.Core.Tests/H83Studio.Core.Tests.csproj" />
+  </Folder>
+</Solution>
