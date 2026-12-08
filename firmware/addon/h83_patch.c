@@ -211,15 +211,6 @@ static int overlay_layer(void) {
     return top > low ? top : -1;
 }
 
-// Lighting keys whose change cannot be seen while per-key colours are on (the add-on paints over the effect):
-// effect next/previous and direct effect choice, hue, saturation and speed. Toggle and brightness stay useful.
-static int hidden_by_per_key(uint16_t kc) {
-    return (kc >= 0x7821 && kc <= 0x7826)   // RGB_MOD, RGB_RMOD, RGB_HUI/HUD, RGB_SAI/SAD
-        || (kc >= 0x7829 && kc <= 0x783F)   // RGB_SPI/SPD and RGB_M_* (direct effect choice)
-        || (kc >= 0x7843 && kc <= 0x7848)   // RM_NEXT/PREV, RM_HUEU/HUED, RM_SATU/SATD
-        || (kc >= 0x784B && kc <= 0x784C);  // RM_SPDU/SPDD
-}
-
 // Fixed colour (hue, saturation) by the kind of function a keycode has; value comes from the global brightness.
 // Keycode ranges as in VIA protocol 12 (keycodes.json of the app).
 static void key_type_hs(uint16_t kc, uint8_t *h, uint8_t *s) {
@@ -252,7 +243,6 @@ static void paint_layer(int layer, uint8_t first, uint8_t last) {
             if (led == NO_LED || led < first || led >= last) continue;
             uint16_t kc = dynamic_keymap_get_keycode((uint8_t)layer, row, col);
             if (kc <= 1) continue;                                   // 0 = KC_NO, 1 = KC_TRNS: no function of its own
-            if (g_store.enabled && hidden_by_per_key(kc)) continue;  // does nothing visible: shown like a key without one
             if (g_store.layer_mode == LAYER_BY_TYPE) {
                 uint8_t h, s, tr, tg, tb;
                 key_type_hs(kc, &h, &s);

@@ -201,7 +201,7 @@ int main(void) {
     CHECK(out[3] == 1 && out[4] == 128 && out[8] == 85, "LAYERS round trip");
 
     // Colour by type (mode 2, add-on 3.2). Row 2 of the fake matrix: column c -> LED 29 + c.
-    keymap[1][2][1] = 0x7821; // RGB_MOD: invisible while per-key colours are on
+    keymap[1][2][1] = 0x7821; // RGB_MOD: lighting, cyan even with per-key on (add-on 3.4)
     keymap[1][2][2] = 0x7827; // RGB_VAI: lighting, violet
     keymap[1][2][3] = 0x5221; // MO(1): layer, cyan
     keymap[1][2][4] = 0x7E00; // factory BT1: blue
@@ -225,20 +225,13 @@ int main(void) {
     CHECK(leds[34][0] > 240 && leds[34][1] == 0 && leds[34][2] == 255, "by type: macro magenta");
     CHECK(leds[35][0] == 255 && leds[35][1] > 100 && leds[35][1] < 150 && leds[35][2] == 0, "by type: LSFT(KC_A) orange");
     CHECK(leds[36][0] > 240 && leds[36][1] == 255 && leds[36][2] == 0, "by type: mouse button yellow");
-    uint8_t as_mod[3] = {leds[30][0], leds[30][1], leds[30][2]};
-    keymap[1][2][1] = 1; frame();
-    CHECK(leds[30][0] == as_mod[0] && leds[30][1] == as_mod[1] && leds[30][2] == as_mod[2], "by type: RGB_MOD with per-key on shown like a key without function");
-    keymap[1][2][1] = 0x7821;
+    CHECK(leds[30][0] == 0 && leds[30][1] == 255 && leds[30][2] > 240, "by type: RGB_MOD cyan with per-key on");
     rgb_matrix_config_addr[3] = 128; frame();
     CHECK(leds[1][0] == 128 && leds[1][1] == 128 && leds[1][2] == 128, "by type: follows the global brightness");
     rgb_matrix_config_addr[3] = 255;
     layers[0] = 1; via(0x07, 0x07, layers, sizeof layers, out); frame();
     CHECK(leds[31][1] > 240 && leds[31][0] < 10, "one colour per layer: RGB_VAI in the layer colour");
-    CHECK(leds[30][0] == as_mod[0] && leds[30][1] == as_mod[1] && leds[30][2] == as_mod[2], "one colour per layer: RGB_MOD with per-key on not highlighted");
-    uint8_t off[] = {0};
-    via(0x07, 0x04, off, 1, out); frame();
-    CHECK(leds[30][1] > 240 && leds[30][0] < 10, "per-key off: RGB_MOD highlighted again");
-    via(0x07, 0x04, on, 1, out);
+    CHECK(leds[30][1] > 240 && leds[30][0] < 10, "one colour per layer: RGB_MOD in the layer colour with per-key on");
     for (int c = 1; c <= 7; c++) keymap[1][2][c] = 0;
     layer_state_addr[0] = 0;
     uint8_t wave2[] = {3, 85, 255, 128};
