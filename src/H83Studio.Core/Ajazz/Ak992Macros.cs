@@ -10,7 +10,7 @@ public readonly record struct Ak992MacroEvent(ushort DelayMs, bool Down, byte Ty
     public const byte TypeKey = 0x0A;      // Code = HID usage
 
     /// <summary>
-    /// Mouse button event. UNTESTED on the real keyboard (to be tried live by the user).
+    /// Mouse button event. Verified on the real keyboard on 2026-12-08 (a macro with a click, bound to a key, clicks).
     /// docs/ak992-protocolo.md §3.5 only says that types 1, 4 and 5 are mouse events (from the official app's .Shoot
     /// files); it does not give their codes. Type 1 as the button event and Code = button mask (01 left, 02 right,
     /// 04 middle, 08 back, 10 forward, the same masks as keymap type 0x10 in §3.2) is an inference.
@@ -119,7 +119,7 @@ public static class Ak992Macros
                     Wait(step.DelayMs);
                     break;
                 case MacroStepKind.Mouse:
-                    // UNTESTED on the real keyboard: see Ak992MacroEvent.TypeMouseButton.
+                    // Verified on the keyboard on 2026-12-08: see Ak992MacroEvent.TypeMouseButton.
                     var button = step.KeyList.Count > 0 ? step.KeyList[0] : "";
                     if (!MacroMouse.TryMask(button, out var mask))
                         throw new FormatException(L.T($"Botón de ratón desconocido «{button}».", $"Unknown mouse button \"{button}\"."));

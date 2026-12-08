@@ -48,9 +48,9 @@ public class Ak992ActionTypeTests
     }
 
     [Fact]
-    public void Descriptions_say_they_are_untested()
+    public void System_controls_are_described_as_untested_and_mouse_buttons_are_not()
     {
-        Assert.Contains("sin probar", Ak992Action.Mouse(0x01).Describe(Cat));
+        Assert.DoesNotContain("sin probar", Ak992Action.Mouse(0x01).Describe(Cat));
         Assert.Contains("sin probar", Ak992Action.SystemControl(0x02).Describe(Cat));
     }
 

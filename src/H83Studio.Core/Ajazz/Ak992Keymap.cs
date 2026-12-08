@@ -13,7 +13,7 @@ public readonly record struct Ak992Action(byte Type, byte B1, byte B2)
     public const byte TypeKey = 0x20;
     public const byte TypeConsumer = 0x30;
     // Mouse buttons (0x10) and system control (0x40): encoding taken from the official app's tables
-    // (docs/ak992-protocolo.md §3.2). Seen in the official app but never tested on this keyboard.
+    // (docs/ak992-protocol.md §3.2). Mouse buttons verified on the keyboard on 2026-12-08; system control still untested.
     public const byte TypeMouse = 0x10;      // b1 = button bit, b2 = 0
     public const byte TypeSystem = 0x40;     // b1 = 01 power off / 02 sleep / 04 wake, b2 = 0
     public const byte TypeFunction = 0xA0;
@@ -25,7 +25,7 @@ public readonly record struct Ak992Action(byte Type, byte B1, byte B2)
     public static Ak992Action Fn => new(TypeFunction, 0x01, 0);
     public static Ak992Action Key(byte usage, byte mods = 0) => new(TypeKey, mods, usage);
     public static Ak992Action Consumer(ushort usage) => new(TypeConsumer, (byte)usage, (byte)(usage >> 8));
-    /// <summary>Mouse button: 0x01 left, 0x02 right, 0x04 middle, 0x08 back, 0x10 forward (untested on the keyboard).</summary>
+    /// <summary>Mouse button: 0x01 left, 0x02 right, 0x04 middle, 0x08 back, 0x10 forward (verified 2026-12-08).</summary>
     public static Ak992Action Mouse(byte button) => new(TypeMouse, button, 0);
     /// <summary>System control: 0x01 power off, 0x02 sleep, 0x04 wake (untested on the keyboard).</summary>
     public static Ak992Action SystemControl(byte code) => new(TypeSystem, code, 0);
@@ -66,7 +66,7 @@ public readonly record struct Ak992Action(byte Type, byte B1, byte B2)
         (0x0227, L.T("Web: recargar", "Web: refresh")), (0x022A, L.T("Web: favoritos", "Web: favorites")), (0x0221, L.T("Web: buscar", "Web: search")),
     ];
 
-    /// <summary>Mouse buttons of type 0x10 (official app's list; untested on this keyboard).</summary>
+    /// <summary>Mouse buttons of type 0x10 (official app's list; verified on the keyboard 2026-12-08).</summary>
     public static (byte Button, string Name)[] MouseButtonNames =>
     [
         (0x01, L.T("Clic izquierdo", "Left click")), (0x02, L.T("Clic derecho", "Right click")), (0x04, L.T("Clic central", "Middle click")),
@@ -117,7 +117,7 @@ public readonly record struct Ak992Action(byte Type, byte B1, byte B2)
         if (IsKey && B1 == 0 && B2 == 0) return L.T("Sin función (la tecla no hace nada)", "No function (the key does nothing)");
         if (Type == TypeFunction && B1 != 0x01) return L.T($"{label}: función interna del teclado ({this})", $"{label}: internal keyboard function ({this})");
         if (IsMacro) return L.T($"Macro M{B1}, {MacroModeText}  ({this})", $"Macro M{B1}, {MacroModeText}  ({this})");
-        if (Type == TypeMouse) return L.T($"{label}: botón de ratón, sin probar en este teclado  ({this})", $"{label}: mouse button, untested on this keyboard  ({this})");
+        if (Type == TypeMouse) return L.T($"{label}: botón de ratón  ({this})", $"{label}: mouse button  ({this})");
         if (Type == TypeSystem) return L.T($"{label}: orden de sistema, sin probar en este teclado  ({this})", $"{label}: system command, untested on this keyboard  ({this})");
         return $"{label}  ({this})";
     }

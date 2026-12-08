@@ -368,8 +368,8 @@ Respaldo (`.kbs`).
   ms, tipo (más `0x80` para «pulsar») y código. Tipo `0x0A` = tecla (uso HID), `0x09` = máscara de modificadores.
 - `Ak992Macros` compila el texto de la macro: caracteres de la distribución US, teclas y modificadores. La pausa mínima
   entre eventos se puede ajustar de 1 a 255 ms (10 ms por defecto). Los bloques «Esperar» se respetan.
-- Los clics de ratón dentro de las macros (0.11.0) usan una codificación vista en el programa del fabricante pero aún
-  no probada en el teclado.
+- Los clics de ratón dentro de las macros (0.11.0): tipo 1 (más 0x80 al pulsar) con la máscara del botón como código.
+  Verificado en el teclado el 8/12/2026.
 
 ### Indicadores de sistema y batería (0.11.0)
 
@@ -436,8 +436,8 @@ que ejecuta una macro, entra en el bootloader o borra los ajustes del teclado.
 - **«Crear respaldo» en el AK992**: se informó una vez que no guardaba nada; el 8/12/2026 no se pudo reproducir (el
   respaldo se guarda y aparece en la lista). El panel ahora registra y muestra cualquier excepción. Ojo: «Exportar
   estado actual…» solo escribe un archivo `.kbs` y no añade nada a la lista.
-- **AK992, sin probar en el teclado**: los tipos de tecla de ratón y de sistema, los pasos de ratón en las macros y el
-  nivel de batería leído sin cable.
+- **AK992, sin probar en el teclado**: los tipos de tecla de sistema (apagar, suspender, despertar) y el nivel de batería
+  leído sin cable. Las teclas de ratón y los pasos de ratón en las macros se verificaron el 8/12/2026.
 - **Tecla Fn del AK992**: no envía nada por sí sola, así que la prueba de teclas no puede mostrarla, y la capa Fn no se
   puede editar.
 - **Rebotes en la prueba de teclas del H83**: la app consulta la matriz por VIA cada 40 ms, así que no puede ver rebotes

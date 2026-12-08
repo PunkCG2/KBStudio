@@ -349,7 +349,8 @@ KBStudio therefore keeps the last keymap and macros it wrote in `%AppData%\KBStu
   `0x80` added for "down"), code. Type `0x0A` = key (HID usage), `0x09` = modifier mask.
 - The macro text is compiled by `Ak992Macros`: US-layout characters, keys and modifiers. The minimum gap between
   events is adjustable from 1 to 255 ms (10 ms by default). "Wait" blocks are kept.
-- Mouse clicks inside macros (0.11.0) use an encoding seen in the vendor program but not yet tested on the keyboard.
+- Mouse clicks inside macros (0.11.0): type 1 (plus 0x80 when pressed) with the button mask as code. Verified on the
+  keyboard on 2026-12-08.
 
 ### System flags and battery (0.11.0)
 
@@ -412,8 +413,8 @@ key that runs a macro, enters the bootloader or wipes the keyboard's settings.
 - **AK992 "Create backup"**: reported once as saving nothing; it could not be reproduced on 2026-12-08 (the backup is
   saved and listed). The panel now logs and shows any exception. Note that "Exportar estado actual…" only writes a
   `.kbs` file and does not add an entry to the list.
-- **AK992, not yet tested on the keyboard**: the mouse and system key types, mouse steps in macros, and the battery
-  level read wirelessly.
+- **AK992, not yet tested on the keyboard**: the system key types (power off, sleep, wake) and the battery level read
+  wirelessly. Mouse keys and mouse steps in macros were verified on 2026-12-08.
 - **AK992 Fn key**: it sends nothing on its own, so the key tester cannot show it, and the Fn layer cannot be edited.
 - **H83 key tester chatter**: the app polls the switch matrix over VIA every 40 ms, so chatter shorter than that cannot
   be seen.

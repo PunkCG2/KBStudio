@@ -145,7 +145,7 @@ public class MacroLibraryTests
     [Fact]
     public void Mouse_steps_encode_as_type_1_with_button_mask()
     {
-        // Type 1 | 0x80 on press, Code = button mask (inferred; untested on the keyboard).
+        // Type 1 | 0x80 on press, Code = button mask (inferred, then verified on the keyboard on 2026-12-08).
         var ev = Ak992Macros.Compile("{@LEFT}{+@MIDDLE}{-@MIDDLE}{@BACK}{@FORWARD}{@RIGHT}", _c);
         Assert.Equal(
         [

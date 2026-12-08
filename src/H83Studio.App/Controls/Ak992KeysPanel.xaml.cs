@@ -157,10 +157,10 @@ public partial class Ak992KeysPanel : UserControl
             yield return (L.T("Modificadores", "Modifiers"), new Choice(name, L.T($"{name} (sola)", $"{name} (alone)"), () => new Ak992Action(Ak992Action.TypeKey, (byte)(bit | Mods()), 0)));
         foreach (var (usage, name) in Ak992Action.ConsumerNames)
             yield return (L.T("Multimedia", "Media"), new Choice(name, $"{name} (Consumer 0x{usage:X4})", () => Ak992Action.Consumer(usage)));
-        // Mouse buttons and system controls: seen in the official app (docs/ak992-protocolo.md §3.2), untested on this keyboard.
+        // Mouse buttons (verified on the keyboard on 2026-12-08) and system controls (still untested): docs/ak992-protocol.md §3.2.
         foreach (var (button, name) in Ak992Action.MouseButtonNames)
             yield return (L.T("Ratón", "Mouse"), new Choice(name,
-                L.T($"{name}: la tecla actúa como un botón del ratón (10 {button:X2} 00). Sin probar en este teclado.", $"{name}: the key acts as a mouse button (10 {button:X2} 00). Untested on this keyboard."),
+                L.T($"{name}: la tecla actúa como un botón del ratón (10 {button:X2} 00).", $"{name}: the key acts as a mouse button (10 {button:X2} 00)."),
                 () => Ak992Action.Mouse(button)));
         foreach (var (code, name) in Ak992Action.SystemNames)
             yield return (L.T("Sistema", "System"), new Choice(name,

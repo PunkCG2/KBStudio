@@ -575,8 +575,8 @@ public partial class MacroEditor : UserControl
                 mouseRow.Children.Add(new TextBlock { Text = L.T("botón", "button"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
                 mouseRow.Children.Add(buttonBox);
                 panel.Children.Add(mouseRow);
-                panel.Children.Add(Note(L.T("Experimental: los botones del ratón en macros del AK992 todavía no se han probado en el teclado. «Pulsar» deja el botón pulsado hasta un bloque «Soltar».",
-                    "Experimental: mouse buttons in AK992 macros have not been tested on the keyboard yet. \"Press\" keeps the button down until a \"Release\" block.")));
+                panel.Children.Add(Note(L.T("Solo en el AK992. «Pulsar» deja el botón pulsado hasta un bloque «Soltar».",
+                    "AK992 only. \"Press\" keeps the button down until a \"Release\" block.")));
                 break;
 
             default: // Tap, Down, Up
