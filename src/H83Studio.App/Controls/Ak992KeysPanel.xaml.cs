@@ -31,6 +31,17 @@ public partial class Ak992KeysPanel : UserControl
     public event Action<string>? Message;
     /// <summary>The device stopped answering: the main window should drop it and look for keyboards again.</summary>
     public event Action<Exception>? DeviceFailed;
+    /// <summary>The user changed the keymap and it was written: label, keymap before and after (for undo).</summary>
+    public event Action<string, Ak992Keymap, Ak992Keymap>? Changed;
+
+    /// <summary>True while a keymap write is running.</summary>
+    public bool Busy => _busy;
+
+    /// <summary>
+    /// Writes a whole keymap for undo, redo or "revert all" through the same path as a normal edit (the app's copy in
+    /// ak992-keymap.json follows). Does not raise <see cref="Changed"/>.
+    /// </summary>
+    public Task<bool> WriteKeymap(Ak992Keymap keymap) => Write(keymap);
 
     public Ak992KeysPanel()
     {
@@ -277,9 +288,15 @@ public partial class Ak992KeysPanel : UserControl
         }
         if (_current[slot] == action) return;
         var name = Ak992Layout.PhysicalName(slot);
+        var before = _current;
         if (await Write(_current.With(slot, action)))
+        {
+            Changed?.Invoke($"{name}: {OneLine(before[slot].Label(_catalog))} → {OneLine(action.Label(_catalog))}", before, _current);
             Message?.Invoke(L.T(L.T($"«{name}» ahora hace: {action.Label(_catalog)}.", $"\"{name}\" now does: {action.Label(_catalog)}."), $"\"{name}\" now does: {action.Label(_catalog)}."));
+        }
     }
+
+    private static string OneLine(string label) => label.Length == 0 ? "∅" : label.Replace('\n', ' ');
 
     private async void Resend_Click(object sender, RoutedEventArgs e)
     {
@@ -293,9 +310,11 @@ public partial class Ak992KeysPanel : UserControl
             L.T("Todas las teclas del AK992 volverán a su función de fábrica. La iluminación y los emparejamientos no cambian.\n\n¿Continuar?", "All AK992 keys will return to their factory function. Lighting and pairings are not changed.\n\nContinue?"),
             L.T("Restablecer teclas", "Reset keys"), MessageBoxButton.OKCancel, MessageBoxImage.Question);
         if (answer != MessageBoxResult.OK) return;
+        var before = _current;
         if (await Write(_factory, rememberCopy: false))
         {
             Ak992Store.Clear();
+            if (before is not null) Changed?.Invoke(L.T("todas las teclas de fábrica", "all keys to factory"), before, _factory);
             Message?.Invoke(L.T("Teclas restablecidas a las de fábrica.", "Keys reset to factory."));
         }
     }

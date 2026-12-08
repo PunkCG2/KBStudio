@@ -28,6 +28,10 @@ public partial class MainWindow
 
     private void SaveMacros(List<string> macros)
     {
-        if (Device(s => s.SaveMacros(macros), L.T("Macros guardadas en el teclado.", "Macros saved to the keyboard."))) MacroEditorView.MarkSaved();
+        if (_session is not { } session) return;
+        string[] before = [.. session.Macros];
+        if (!Device(s => s.SaveMacros(macros), L.T("Macros guardadas en el teclado.", "Macros saved to the keyboard."))) return;
+        MacroEditorView.MarkSaved();
+        RecordH83(L.T("guardar macros", "save macros"), new H83MacrosState(before), new H83MacrosState([.. session.Macros]));
     }
 }

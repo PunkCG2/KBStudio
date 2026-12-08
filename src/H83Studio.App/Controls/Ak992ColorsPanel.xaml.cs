@@ -32,6 +32,11 @@ public partial class Ak992ColorsPanel : UserControl
     public event Action<int>? ShowGroupRequested;
     /// <summary>The user wants the keyboard back on the effect it had before per-key colours.</summary>
     public event Action? RestoreRequested;
+    /// <summary>
+    /// Keys were painted: label, the three groups before and after, and a merge key (null = never merge) so a live
+    /// picker drag becomes one undo step.
+    /// </summary>
+    public event Action<string, Ak992CustomColors[], Ak992CustomColors[], string?>? Painted;
 
     public Ak992ColorsPanel()
     {
@@ -95,6 +100,45 @@ public partial class Ak992ColorsPanel : UserControl
     }
 
     public void Unload() => _device = null;
+
+    /// <summary>True while a colour write is running.</summary>
+    public bool Busy => _busy;
+
+    /// <summary>Copy of the three groups as the app last wrote or read them (null when none are loaded).</summary>
+    public Ak992CustomColors[]? Snapshot() => _groups?.Select(g => g.Clone()).ToArray();
+
+    /// <summary>
+    /// Writes the groups that differ from <paramref name="target"/> (undo, redo, "revert all") through the normal 0x0B
+    /// write. Does not raise <see cref="Painted"/>. False when busy, not connected, or the write failed.
+    /// </summary>
+    public async Task<bool> WriteGroups(Ak992CustomColors[] target)
+    {
+        if (_device is not { } dev || _groups is null || _busy || target.Length != _groups.Length) return false;
+        _busy = true;
+        try
+        {
+            for (int g = 0; g < target.Length; g++)
+            {
+                if (target[g].ToBytes().AsSpan().SequenceEqual(_groups[g].ToBytes())) continue;
+                var colors = target[g].Clone();
+                int group = g;
+                await Task.Run(() => dev.WriteCustomColors(group, colors));
+                _groups[g] = colors;
+            }
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or TimeoutException or ObjectDisposedException or AggregateException)
+        {
+            DeviceFailed?.Invoke(ex);
+            return false;
+        }
+        finally
+        {
+            _busy = false;
+            Refresh();
+            if (_queued is { } next) { _queued = null; _ = Paint(next); } // a paint asked for during the write
+        }
+    }
 
     private void Refresh()
     {
@@ -165,7 +209,7 @@ public partial class Ak992ColorsPanel : UserControl
         }, true, ""));
         menu.Items.Add(new Separator());
         menu.Items.Add(KeyboardView.MenuItem(L.T($"Apagar seleccionadas ({_selected.Count})", $"Turn off selected ({_selected.Count})"),
-            () => _ = Paint((0, 0, 0)), _selected.Count > 0, ""));
+            () => _ = Paint((0, 0, 0), merge: false), _selected.Count > 0, ""));
         return menu;
     }
 
@@ -176,7 +220,7 @@ public partial class Ak992ColorsPanel : UserControl
         _paint.Kick();
     }
 
-    private async Task Paint((byte R, byte G, byte B) color)
+    private async Task Paint((byte R, byte G, byte B) color, bool merge = true)
     {
         if (_device is not { } dev || _groups is null || _selected.Count == 0) return;
         if (_busy) { _queued = color; return; } // a write is running: send this one right after
@@ -184,12 +228,18 @@ public partial class Ak992ColorsPanel : UserControl
         var updated = _groups[_group].Clone();
         foreach (var s in _selected) updated[s] = color;
         int group = _group;
+        var before = Snapshot()!;
         _busy = true;
         try
         {
             await Task.Run(() => dev.WriteCustomColors(group, updated));
             _groups[group] = updated;
             Refresh();
+            // Live picker drags paint the same keys again and again: one undo step per group and selection.
+            var label = $"{Ak992CustomColors.GroupNames[group]}: " + (color == (0, 0, 0)
+                ? L.T($"{_selected.Count} teclas apagadas", $"{_selected.Count} keys off")
+                : L.T($"{_selected.Count} teclas en #{color.R:X2}{color.G:X2}{color.B:X2}", $"{_selected.Count} keys to #{color.R:X2}{color.G:X2}{color.B:X2}"));
+            Painted?.Invoke(label, before, Snapshot()!, merge ? $"ak992color:{group}:{string.Join(',', _selected.Order())}" : null);
             Message?.Invoke($"{Ak992CustomColors.GroupNames[group]}: " + L.T($"{_selected.Count} teclas ", $"{_selected.Count} keys ") +
                             (color == (0, 0, 0) ? L.T("apagadas.", "turned off.") : L.T($"en #{color.R:X2}{color.G:X2}{color.B:X2}.", $"set to #{color.R:X2}{color.G:X2}{color.B:X2}.")));
         }

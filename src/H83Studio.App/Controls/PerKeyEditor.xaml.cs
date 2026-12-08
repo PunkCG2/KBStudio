@@ -331,11 +331,24 @@ public partial class PerKeyEditor : UserControl
         if (_selected.Count == 0) return;
         var color = KeyColorPicker.Hsv;
         var leds = _selected.ToList();
+        var before = _session is null ? [] : (Hsv[])_session.PerKeyColors.Clone();
         if (RunDevice(s => s.SetPerKeyColor(leds, color), L.T($"Color aplicado a {leds.Count} luces (sin guardar).", $"Color applied to {leds.Count} lights (unsaved).")))
         {
             DirtyText.Visibility = Visibility.Visible;
             Render();
+            if (_session is not null)
+                Painted?.Invoke(L.T($"color en {leds.Count} luces", $"color on {leds.Count} lights"), before, (Hsv[])_session.PerKeyColors.Clone());
         }
+    }
+
+    /// <summary>Colours were applied with "Apply to selection": label, all colours before and after (for undo).</summary>
+    public event Action<string, Hsv[], Hsv[]>? Painted;
+
+    /// <summary>The colours were changed from outside (undo, redo, revert all): repaint and show them as unsaved.</summary>
+    public void ColorsChangedElsewhere()
+    {
+        DirtyText.Visibility = Visibility.Visible;
+        Render();
     }
 
     private void Enabled_Changed(object sender, RoutedEventArgs e)

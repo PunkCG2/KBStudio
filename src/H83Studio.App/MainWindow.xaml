@@ -4,7 +4,7 @@
         xmlns:c="clr-namespace:H83Studio.App.Controls"
         xmlns:l="clr-namespace:H83Studio.App"
         Title="KBStudio" Width="1240" Height="900" MinWidth="1220" MinHeight="700"
-        WindowStartupLocation="CenterScreen" PreviewKeyDown="Window_PreviewKeyDown">
+        WindowStartupLocation="CenterScreen" PreviewKeyDown="Window_PreviewKeyDown" KeyDown="Window_KeyDown">
     <DockPanel>
         <!-- Status bar -->
         <Border DockPanel.Dock="Bottom" Padding="16,6">
@@ -293,6 +293,23 @@
 
         <!-- Connection status, drawn on the tab strip row -->
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,16,0">
+            <!-- Undo / redo / revert all, see MainWindow.Undo.cs -->
+            <StackPanel x:Name="UndoBar" Orientation="Horizontal" Margin="0,0,14,0" Visibility="Collapsed">
+                <TextBlock x:Name="UnrevertedText" Text="{l:Tr '● cambios sin revertir', '● unreverted changes'}" Foreground="{DynamicResource AccentBrush}"
+                           VerticalAlignment="Center" Margin="0,0,8,0" Visibility="Collapsed"
+                           ToolTip="{l:Tr 'Las teclas, los colores por tecla o las macros ya no son como estaban al conectar el teclado. «Revertir todo» los devuelve a ese estado.', 'The keys, per-key colors or macros are no longer as they were when the keyboard connected. “Revert all” brings them back to that state.'}" />
+                <Button x:Name="UndoButton" Click="Undo_Click" Padding="8,4" Margin="0,0,4,0" IsEnabled="False" ToolTipService.ShowOnDisabled="True"
+                        AutomationProperties.Name="{l:Tr Deshacer, Undo}">
+                    <TextBlock Text="&#xE7A7;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" />
+                </Button>
+                <Button x:Name="RedoButton" Click="Redo_Click" Padding="8,4" Margin="0,0,6,0" IsEnabled="False" ToolTipService.ShowOnDisabled="True"
+                        AutomationProperties.Name="{l:Tr Rehacer, Redo}">
+                    <TextBlock Text="&#xE7A6;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" />
+                </Button>
+                <Button x:Name="RevertButton" Click="RevertAll_Click" Padding="8,4" IsEnabled="False" ToolTipService.ShowOnDisabled="True"
+                        Content="{l:Tr 'Revertir todo', 'Revert all'}"
+                        ToolTip="{l:Tr 'Volver a como estaba al abrir: escribe otra vez las teclas, los colores por tecla y las macros que tenía el teclado al conectarlo (pide confirmación)', 'Back to how it was when opened: writes again the keys, per-key colors and macros the keyboard had when it connected (asks first)'}" />
+            </StackPanel>
             <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="Gray" Margin="0,0,8,0" VerticalAlignment="Center" />
             <TextBlock x:Name="StatusText" Text="{l:Tr 'Buscando teclado…', 'Looking for a keyboard…'}" VerticalAlignment="Center" Margin="0,0,10,0" Opacity="0.85" />
             <Button x:Name="SettingsButton" Click="Settings_Click" Padding="8,4" Margin="0,0,6,0"

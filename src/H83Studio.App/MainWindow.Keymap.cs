@@ -118,6 +118,9 @@ public partial class MainWindow
         PerKeyView.Load(s, _def, (r, c) => Label(s.Keymap[0, r, c]));
         PopulateMacros();
         RefreshBackups();
+        // Connect, reload or backup restore: the keyboard now holds what was just read, so earlier steps no longer apply.
+        _h83Undo.Clear();
+        UpdateUndoUi();
         DeviceInfoText.Text =
             L.T($"VID 0x{_def.VendorId:X4} · PID 0x{_def.ProductId:X4} · matriz {_def.Rows}×{_def.Cols} · {s.LayerCount} capas\n", $"VID 0x{_def.VendorId:X4} · PID 0x{_def.ProductId:X4} · matrix {_def.Rows}×{_def.Cols} · {s.LayerCount} layers\n") +
             L.T($"{s.MacroCount} macros ({s.MacroBufferSize} bytes) · VIA protocolo {s.ProtocolVersion}", $"{s.MacroCount} macros ({s.MacroBufferSize} bytes) · VIA protocol {s.ProtocolVersion}");
@@ -247,9 +250,14 @@ public partial class MainWindow
 
     private void Assign(ushort keycode, bool advance = true)
     {
+        if (_session is not { } session) return;
+        var before = H83Keys(session);
+        int layer = _layer;
         if (_selectedKey is { } k)
         {
+            ushort old = session.Keymap[layer, k.Row, k.Col];
             if (!Device(s => s.SetKey(_layer, k.Row, k.Col, keycode), L.T($"Capa {_layer}, tecla {k.Row},{k.Col} → {_catalog.ToCode(keycode)}", $"Layer {_layer}, key {k.Row},{k.Col} → {_catalog.ToCode(keycode)}"))) return;
+            RecordH83(L.T($"capa {layer}: {OneLine(_catalog.ToLabel(old))} → {OneLine(_catalog.ToLabel(keycode))}", $"layer {layer}: {OneLine(_catalog.ToLabel(old))} → {OneLine(_catalog.ToLabel(keycode))}"), before, H83Keys(session));
             _keymapVersion++;
             // Advance to the next key in layout order for fast editing (not from the right-click menu).
             int i = _def.Keys.ToList().IndexOf(k);
@@ -257,7 +265,10 @@ public partial class MainWindow
         }
         else if (_selectedEncoder is { } e)
         {
+            ushort old = session.Encoders[layer, e.Encoder, e.Clockwise ? 1 : 0];
             if (!Device(s => s.SetEncoder(_layer, e.Encoder, e.Clockwise, keycode), L.T($"Perilla → {_catalog.ToCode(keycode)}", $"Knob → {_catalog.ToCode(keycode)}"))) return;
+            RecordH83(L.T($"capa {layer}, perilla {(e.Clockwise ? "derecha" : "izquierda")}: {OneLine(_catalog.ToLabel(old))} → {OneLine(_catalog.ToLabel(keycode))}",
+                          $"layer {layer}, knob {(e.Clockwise ? "right" : "left")}: {OneLine(_catalog.ToLabel(old))} → {OneLine(_catalog.ToLabel(keycode))}"), before, H83Keys(session));
         }
         else
         {

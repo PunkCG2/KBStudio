@@ -148,6 +148,9 @@ public partial class MacroEditor : UserControl
 
     private List<string> Texts() => _macros.Select(MacroSteps.ToText).ToList();
 
+    /// <summary>True when the editor holds edits that were not saved to the keyboard.</summary>
+    public bool HasUnsavedChanges => _forceDirty || !Texts().SequenceEqual(_savedTexts);
+
     // ───────────────────────── Macro list ─────────────────────────
 
     private void RefreshList()

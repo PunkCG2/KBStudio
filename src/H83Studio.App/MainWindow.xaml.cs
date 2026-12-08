@@ -156,6 +156,7 @@ public partial class MainWindow : Window
         Ak992Light.ModeChanged += () => Ak992Colors.SetKeyboardState(Ak992Light.ShowsCustomColors, Ak992Light.CustomGroup,
             H83Studio.Core.Ajazz.Ak992Lighting.EffectName(Ak992Light.ShowsCustomColors ? Ak992Light.PreviousMode : Ak992Light.CurrentMode));
         InitAk992Status();
+        InitUndo();
         Closed += (_, _) =>
         {
             _session?.Dispose();
@@ -201,6 +202,7 @@ public partial class MainWindow : Window
                 DropAk992(null); // both connected: the H83 wins
                 _session = session;
                 PopulateFromSession();
+                StartH83Undo();
                 HidTrace.Event("H83", TraceKind.Connect, L.T($"Conectado · VIA protocolo {session.ProtocolVersion}", $"Connected · VIA protocol {session.ProtocolVersion}"));
                 Message(L.T("Configuración leída del teclado.", "Settings read from the keyboard."));
                 return;
@@ -234,10 +236,13 @@ public partial class MainWindow : Window
                 Ak992Tester.Active = Ak992Tabs.SelectedItem == Ak992TesterTab;
                 Ak992Colors.Load(dev, colors, light.Lighting.CustomGroup);
                 Ak992Light.Load(dev, light.Profile, light.Lighting); // raises ModeChanged, which updates the colours tab
-                Ak992MacroEditor.Load(_catalog, Ak992MacroStore.Load(), _akMacroBytes, Ak992MacroBytes);
+                var akMacros = Ak992MacroStore.Load();
+                Ak992MacroEditor.Load(_catalog, akMacros, _akMacroBytes, Ak992MacroBytes);
+                _akMacrosSaved = [.. akMacros];
                 _akSavedGap = Ak992GapMs; // assume the macros on the keyboard were compiled with the current setting
                 Message(L.T($"{SupportedKeyboard.Ak992.Name} conectado.", $"{SupportedKeyboard.Ak992.Name} connected."));
                 StartAk992Status();
+                StartAk992Undo();
             }
         }
         catch (Exception ex)
@@ -301,7 +306,23 @@ public partial class MainWindow : Window
 
     private async void SaveAk992Macros(List<string> texts)
     {
-        if (_ak is not { } dev) return;
+        var before = _akMacrosSaved;
+        if (!await WriteAk992Macros(texts, size => L.T($"Macros guardadas en el teclado ({size} de {_akMacroBytes} bytes). Asígnalas a una tecla en la pestaña Teclas › Macros.", $"Macros saved to the keyboard ({size} of {_akMacroBytes} bytes). Assign them to a key in the Keys › Macros tab."))) return;
+        Ak992MacroEditor.MarkSaved();
+        RecordAk992(L.T("guardar macros", "save macros"), new AkMacrosState(before), new AkMacrosState([.. texts]));
+    }
+
+    /// <summary>The AK992 macro texts last written to the keyboard (what undo of macros works on).</summary>
+    private string[] _akMacrosSaved = [];
+
+    /// <summary>
+    /// Compiles and uploads a macro set (user save, undo, redo, revert all) and keeps the app's copy in step. Shows
+    /// <paramref name="done"/> on success (before any local-copy warning). False when the set cannot be compiled, does not
+    /// fit, or the keyboard stopped answering.
+    /// </summary>
+    private async Task<bool> WriteAk992Macros(IReadOnlyList<string> texts, Func<int, string> done)
+    {
+        if (_ak is not { } dev) return false;
         var compiled = new List<IReadOnlyList<Ak992MacroEvent>>();
         int gap = Ak992GapMs;
         for (int i = 0; i < texts.Count; i++)
@@ -312,22 +333,18 @@ public partial class MainWindow : Window
                 Message($"Macro M{i}: {ex.Message}");
                 MessageBox.Show(this, L.T($"La macro M{i} no se puede guardar en el AK992:\n\n{ex.Message}", $"Macro M{i} cannot be saved to the AK992:\n\n{ex.Message}"), "Macros",
                     MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
+                return false;
             }
         }
         var blob = Ak992Macros.Build(compiled);
         if (blob.Length > _akMacroBytes)
         {
             Message(L.T($"Las macros ocupan {blob.Length} bytes y el AK992 solo tiene {_akMacroBytes}.", $"The macros take {blob.Length} bytes and the AK992 only has {_akMacroBytes}."));
-            return;
+            return false;
         }
         try
         {
             await Task.Run(() => dev.WriteMacros(blob));
-            _akSavedGap = gap;
-            Ak992MacroStore.Save(texts);
-            Ak992MacroEditor.MarkSaved();
-            Message(L.T($"Macros guardadas en el teclado ({blob.Length} de {_akMacroBytes} bytes). Asígnalas a una tecla en la pestaña Teclas › Macros.", $"Macros saved to the keyboard ({blob.Length} of {_akMacroBytes} bytes). Assign them to a key in the Keys › Macros tab."));
         }
         catch (Exception ex) when (ex is IOException or TimeoutException or ObjectDisposedException or AggregateException)
         {
@@ -335,11 +352,17 @@ public partial class MainWindow : Window
             Message(ex.Message);
             _devicesChanged = true;
             UpdateShell();
+            return false;
         }
-        catch (Exception ex) when (ex is UnauthorizedAccessException)
+        _akSavedGap = gap;
+        Message(done(blob.Length));
+        _akMacrosSaved = [.. texts];
+        try { Ak992MacroStore.Save(texts); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Message(L.T($"Macros guardadas en el teclado, pero no se pudo guardar la copia local: {ex.Message}", $"Macros saved to the keyboard, but the local copy could not be saved: {ex.Message}"));
         }
+        return true;
     }
 
     private void DropAk992(string? reason)
@@ -352,6 +375,7 @@ public partial class MainWindow : Window
         Ak992Colors.Unload();
         _ak.Dispose();
         _ak = null;
+        StopAk992Undo();
         ReleaseLock(ref _akLock);
         HidTrace.Event("AK992", TraceKind.Disconnect, reason ?? L.T("Cerrado", "Closed"));
         if (reason is not null) Message(reason);
@@ -372,6 +396,7 @@ public partial class MainWindow : Window
     {
         _session?.Dispose();
         _session = null;
+        StopH83Undo();
         ReleaseLock(ref _h83Lock);
         HidTrace.Event("H83", TraceKind.Disconnect, reason);
         _testerTimer.Stop();
@@ -415,6 +440,7 @@ public partial class MainWindow : Window
             : (L.T("Sin teclado", "No keyboard"), Brushes.Gray, "KBStudio");
         ReloadButton.Visibility = h83 ? Visibility.Visible : Visibility.Collapsed;
         ReloadButton.IsEnabled = h83 && !_connecting;
+        UpdateUndoUi();
     }
 
     private void Message(string text) => MessageText.Text = $"{DateTime.Now:HH:mm:ss}  {text}";

@@ -78,7 +78,12 @@ public partial class MainWindow
             Ak992Colors.Load(dev, colors, light.Lighting.CustomGroup);
             Ak992Light.Load(dev, light.Profile, light.Lighting);
             Ak992MacroEditor.Load(_catalog, plan.Macros, _akMacroBytes, Ak992MacroBytes);
+            _akMacrosSaved = [.. plan.Macros];
             Ak992Keys.RefreshMacroNames();
+            // The earlier undo steps were recorded against what the restore replaced: start a new history (the connect
+            // snapshot stays, so "revert all" can still go back past the restore).
+            _akUndo.Clear();
+            UpdateUndoUi();
             return true;
         }
         catch (Exception ex) when (ex is IOException or TimeoutException or ObjectDisposedException or AggregateException)
