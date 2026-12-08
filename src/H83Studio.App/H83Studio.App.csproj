@@ -13,7 +13,7 @@
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
     <AssemblyName>KBStudio</AssemblyName>
     <Product>KBStudio</Product>
-    <Version>0.10.0</Version>
+    <Version>0.11.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>KBStudio.ico</ApplicationIcon>
   </PropertyGroup>

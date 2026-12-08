@@ -169,9 +169,9 @@ public partial class PerKeyEditor : UserControl
         (85, 255, "Multimedia y sistema", "Media and system"),
         (43, 255, "Ratón", "Mouse"),
         (21, 255, "Atajos con modificador", "Shortcuts with modifiers"),
-        (128, 255, "Capas", "Layers"),
+        (191, 255, "Capas", "Layers"),
         (213, 255, "Macros", "Macros"),
-        (191, 255, "Iluminación", "Lighting"),
+        (128, 255, "Iluminación", "Lighting"),
         (160, 255, "Bluetooth, 2.4G y batería", "Bluetooth, 2.4G and battery"),
         (0, 255, "Arranque y borrado (bootloader, reset)", "Boot and erase (bootloader, reset)"),
     ];
@@ -191,12 +191,6 @@ public partial class PerKeyEditor : UserControl
             item.Children.Add(new TextBlock { Text = L.T(es, en), VerticalAlignment = VerticalAlignment.Center });
             LayerTypeLegend.Children.Add(item);
         }
-        LayerTypeLegend.Children.Add(new TextBlock
-        {
-            Text = L.T("Con el color por tecla activado, las teclas de efecto, tono, saturación y velocidad no se resaltan: su cambio no se vería.",
-                       "With per-key color on, the effect, hue, saturation and speed keys are not highlighted: their change would not show."),
-            Opacity = 0.7, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0), Width = 720,
-        });
     }
 
     private void UpdateLayerControls()

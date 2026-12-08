@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using H83Studio.Core;
@@ -142,6 +143,10 @@ public partial class MainWindow
 
     // ───────────────────────── Buttons and shortcuts ─────────────────────────
 
+    private string? _revertTip;
+    /// <summary>The Revert all tooltip from the XAML (read once, before the first update extends it).</summary>
+    private string RevertTip => _revertTip ??= RevertButton.ToolTip as string ?? "";
+
     private void UpdateUndoUi()
     {
         var stack = ActiveUndo;
@@ -153,8 +158,19 @@ public partial class MainWindow
         UndoButton.ToolTip = stack.NextUndo is { } u ? L.T($"Deshacer: {u.Label} (Ctrl+Z)", $"Undo: {u.Label} (Ctrl+Z)") : L.T("Nada que deshacer (Ctrl+Z)", "Nothing to undo (Ctrl+Z)");
         RedoButton.ToolTip = stack.NextRedo is { } r ? L.T($"Rehacer: {r.Label} (Ctrl+Y)", $"Redo: {r.Label} (Ctrl+Y)") : L.T("Nada que rehacer (Ctrl+Y)", "Nothing to redo (Ctrl+Y)");
         bool differs = ActiveBaseline is { } baseline && ActiveNow() is { } now && !Same(now, baseline);
-        UnrevertedText.Visibility = differs ? Visibility.Visible : Visibility.Collapsed;
         RevertButton.IsEnabled = idle && differs;
+        // Unreverted changes are marked by an accent outline on the button (a separate label overlapped the tabs).
+        if (differs)
+        {
+            RevertButton.SetResourceReference(Control.BorderBrushProperty, "AccentBrush");
+            RevertButton.BorderThickness = new Thickness(2);
+        }
+        else
+        {
+            RevertButton.ClearValue(Control.BorderBrushProperty);
+            RevertButton.ClearValue(Control.BorderThicknessProperty);
+        }
+        RevertButton.ToolTip = differs ? RevertTip + L.T("\n\nHay cambios desde que se conectó el teclado.", "\n\nThere are changes since the keyboard connected.") : RevertTip;
     }
 
     private void Undo_Click(object sender, RoutedEventArgs e) => _ = Step(undo: true);

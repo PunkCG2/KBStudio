@@ -27,7 +27,11 @@ public partial class MainWindow
     /// <summary>The app's keymap and macro copies, plus the lighting and colour groups read live (0x05 / 0x0A).</summary>
     private async Task<Ak992Backup?> CaptureAk992()
     {
-        if (_ak is not { } dev || Ak992Keys.Current is not { } keymap) return null;
+        if (_ak is not { } dev || Ak992Keys.Current is not { } keymap)
+        {
+            Message(L.T("No se pudo leer el AK992: vuelve a conectarlo e inténtalo de nuevo.", "Could not read the AK992: reconnect it and try again."));
+            return null;
+        }
         var macros = Ak992MacroStore.Load();
         try
         {

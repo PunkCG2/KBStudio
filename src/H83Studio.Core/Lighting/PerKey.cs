@@ -86,8 +86,8 @@ public enum LayerSchemeMode : byte
 /// <summary>
 /// Colour scheme shown while a layer above the base layer is held (Fn): keys that do something on that layer take
 /// the layer colour (or a colour by kind of function), the rest are dimmed to <see cref="Dim"/>/255 of their colour
-/// (0 = off). Add-on version 3 or later. While per-key colours are on, the add-on 3.2 also leaves unhighlighted the
-/// lighting keys whose change cannot be seen (effect, hue, saturation, speed).
+/// (0 = off). Add-on version 3 or later. (Add-on 3.2 and 3.3 also left the effect, hue, saturation and speed keys
+/// unhighlighted while per-key colours were on; 3.4 highlights them like any other lighting key.)
 /// </summary>
 public sealed record LayerScheme(LayerSchemeMode Mode, byte Dim, Hsv[] Colors)
 {

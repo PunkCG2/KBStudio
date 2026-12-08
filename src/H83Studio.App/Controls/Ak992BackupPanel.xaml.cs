@@ -49,6 +49,13 @@ public partial class Ak992BackupPanel : UserControl
         IsEnabled = false;
         try { await action(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Message?.Invoke(ex.Message); }
+        catch (Exception ex)
+        {
+            // The click handlers discard this task: without this, any other failure would vanish without a trace.
+            App.Log(ex);
+            Message?.Invoke(ex.Message);
+            MessageBox.Show(Owner, ex.Message, L.T("Respaldo", "Backup"), MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
         finally
         {
             _busy = false;
