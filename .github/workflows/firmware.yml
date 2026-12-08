@@ -50,7 +50,7 @@ jobs:
             echo "::warning::h83_patch.bin built here differs from the committed one (toolchain differences are possible); rebuild and commit it if h83_patch.c changed."
           fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: h83-addon
           path: |
