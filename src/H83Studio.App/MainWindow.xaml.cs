@@ -80,6 +80,7 @@ public partial class MainWindow : Window
         BuildPicker();
         BuildColorSwatches();
         MacroEditorView.SaveRequested += SaveMacros;
+        MacroEditorView.Message += Message;
         PerKeyView.RunDevice = (action, success) => Device(action, success);
         PerKeyView.GeneralLightingChanged += PopulateLighting;
         PerKeyView.Load(null, _def, (_, _) => "");
@@ -148,6 +149,7 @@ public partial class MainWindow : Window
         Ak992MacroEditor.Names = NameStore.Ak992Macros;
         Ak992MacroEditor.SaveRequested += SaveAk992Macros;
         Ak992MacroEditor.MacroRenamed += (_, _) => Ak992Keys.RefreshMacroNames();
+        InitAk992MacroOptions();
         Ak992Colors.RestoreRequested += () => Ak992Light.RestorePreviousEffect();
         Ak992Light.ModeChanged += () => Ak992Colors.SetKeyboardState(Ak992Light.ShowsCustomColors, Ak992Light.CustomGroup,
             H83Studio.Core.Ajazz.Ak992Lighting.EffectName(Ak992Light.ShowsCustomColors ? Ak992Light.PreviousMode : Ak992Light.CurrentMode));
@@ -209,13 +211,14 @@ public partial class MainWindow : Window
                     catch { d.Dispose(); throw; }
                 });
                 _ak = dev;
-                _akMacroBytes = info.MacroBytes;
+                _akMacroBytes = Ak992Macros.MacroSpace(info.MacroBytes);
                 Ak992Keys.Load(dev, factory, Ak992Store.LoadKeymap(Ak992Layout.SlotCount));
                 Ak992Tester.Reset();
                 Ak992Tester.Active = Ak992Tabs.SelectedItem == Ak992TesterTab;
                 Ak992Colors.Load(dev, colors, light.Lighting.CustomGroup);
                 Ak992Light.Load(dev, light.Profile, light.Lighting); // raises ModeChanged, which updates the colours tab
-                Ak992MacroEditor.Load(_catalog, Ak992MacroStore.Load(), info.MacroBytes, Ak992MacroBytes);
+                Ak992MacroEditor.Load(_catalog, Ak992MacroStore.Load(), _akMacroBytes, Ak992MacroBytes);
+                _akSavedGap = Ak992GapMs; // assume the macros on the keyboard were compiled with the current setting
                 Message(L.T($"{SupportedKeyboard.Ak992.Name} conectado.", $"{SupportedKeyboard.Ak992.Name} connected."));
                 StartAk992Status();
             }
@@ -236,21 +239,17 @@ public partial class MainWindow : Window
     private Ak992Device? _ak;
     private int _akMacroBytes;
 
-    /// <summary>Space the AK992 macros would take (macros that do not compile count as empty).</summary>
-    private int Ak992MacroBytes(IReadOnlyList<string> texts) =>
-        Ak992Macros.BlobSize(texts.Select(t =>
-        {
-            try { return (IReadOnlyList<Ak992MacroEvent>)Ak992Macros.Compile(t, _catalog); }
-            catch (FormatException) { return []; }
-        }).ToList());
+    /// <summary>Space the AK992 macros would take; throws FormatException naming a macro that cannot be compiled.</summary>
+    private int Ak992MacroBytes(IReadOnlyList<string> texts) => Ak992Macros.BlobSizeFor(texts, _catalog);
 
     private async void SaveAk992Macros(List<string> texts)
     {
         if (_ak is not { } dev) return;
         var compiled = new List<IReadOnlyList<Ak992MacroEvent>>();
+        int gap = Ak992GapMs;
         for (int i = 0; i < texts.Count; i++)
         {
-            try { compiled.Add(Ak992Macros.Compile(texts[i], _catalog)); }
+            try { compiled.Add(Ak992Macros.Compile(texts[i], _catalog, gap)); }
             catch (FormatException ex)
             {
                 Message($"Macro M{i}: {ex.Message}");
@@ -268,6 +267,7 @@ public partial class MainWindow : Window
         try
         {
             await Task.Run(() => dev.WriteMacros(blob));
+            _akSavedGap = gap;
             Ak992MacroStore.Save(texts);
             Ak992MacroEditor.MarkSaved();
             Message(L.T($"Macros guardadas en el teclado ({blob.Length} de {_akMacroBytes} bytes). Asígnalas a una tecla en la pestaña Teclas › Macros.", $"Macros saved to the keyboard ({blob.Length} of {_akMacroBytes} bytes). Assign them to a key in the Keys › Macros tab."));

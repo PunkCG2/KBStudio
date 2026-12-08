@@ -30,6 +30,7 @@ public partial class MacroEditor : UserControl
         [MacroStepKind.Down] = new(L.T("Mantener", "Hold"), "", Color.FromRgb(0x4C, 0xAF, 0x50), L.T("Deja una tecla pulsada hasta un bloque «Soltar».", "Keeps a key pressed until a \"Release\" block.")),
         [MacroStepKind.Up] = new(L.T("Soltar", "Release"), "", Color.FromRgb(0xFF, 0x98, 0x00), L.T("Suelta una tecla que estaba mantenida.", "Releases a key that was being held.")),
         [MacroStepKind.Delay] = new(L.T("Esperar", "Wait"), "", Color.FromRgb(0xFF, 0xD5, 0x4F), L.T("Pausa antes del siguiente bloque.", "Pauses before the next block.")),
+        [MacroStepKind.Mouse] = new(L.T("Ratón", "Mouse"), "", Color.FromRgb(0x26, 0xA6, 0x9A), L.T("Hace clic, pulsa o suelta un botón del ratón.", "Clicks, presses or releases a mouse button.")),
     };
 
     private KeycodeCatalog _catalog = KeycodeCatalog.Default;
@@ -69,6 +70,31 @@ public partial class MacroEditor : UserControl
     /// <summary>Raised with the text of every macro when the user clicks Save.</summary>
     public event Action<List<string>>? SaveRequested;
 
+    /// <summary>Raised with a status message for the user (library save, export, import).</summary>
+    public event Action<string>? Message;
+
+    private bool _supportsMouse;
+    private bool _forceDirty;
+
+    /// <summary>
+    /// True when the keyboard can run mouse blocks in macros (the AK992). Only then does the palette offer the
+    /// «Ratón» block; the H83 editor never shows it.
+    /// </summary>
+    public bool SupportsMouse
+    {
+        get => _supportsMouse;
+        set
+        {
+            if (_supportsMouse == value) return;
+            _supportsMouse = value;
+            Palette.Children.Clear();
+            BuildPalette();
+            if (value && AdvancedBox.ToolTip is string tip)
+                AdvancedBox.ToolTip = tip + L.T(" · {@LEFT} clic · {+@LEFT}/{-@LEFT} pulsar/soltar botón (LEFT, RIGHT, MIDDLE, BACK, FORWARD)",
+                    " · {@LEFT} click · {+@LEFT}/{-@LEFT} press/release button (LEFT, RIGHT, MIDDLE, BACK, FORWARD)");
+        }
+    }
+
     public MacroEditor()
     {
         InitializeComponent();
@@ -98,6 +124,7 @@ public partial class MacroEditor : UserControl
             catch (FormatException) { _macros.Add([MacroStep.TextStep(text)]); }
         }
         _savedTexts = Texts();
+        _forceDirty = false;
         int keep = Math.Clamp(_current, 0, Math.Max(0, _macros.Count - 1));
         _current = -1;
         RefreshList();
@@ -108,6 +135,14 @@ public partial class MacroEditor : UserControl
     public void MarkSaved()
     {
         _savedTexts = Texts();
+        _forceDirty = false;
+        RefreshUsage();
+    }
+
+    /// <summary>Shows the macros as not saved even if their text did not change (e.g. a setting that changes how they compile).</summary>
+    public void MarkUnsaved()
+    {
+        _forceDirty = true;
         RefreshUsage();
     }
 
@@ -182,7 +217,10 @@ public partial class MacroEditor : UserControl
         {
             int used = _bytesFor(texts);
             UsageBar.Value = _bufferSize > 0 ? Math.Min(1, (double)used / _bufferSize) : 0;
-            UsageText.Text = L.T($"Espacio usado: {used} de {_bufferSize} bytes", $"Space used: {used} of {_bufferSize} bytes");
+            UsageText.Text = used > _bufferSize
+                ? L.T($"Usado {used} de {_bufferSize} bytes: sobran {used - _bufferSize}. Acorta las macros para poder guardar.",
+                      $"Used {used} of {_bufferSize} bytes: {used - _bufferSize} too many. Shorten the macros to be able to save.")
+                : L.T($"Usado {used} de {_bufferSize} bytes", $"Used {used} of {_bufferSize} bytes");
             if (used > _bufferSize) UsageText.Foreground = Brushes.OrangeRed;
             else UsageText.ClearValue(TextBlock.ForegroundProperty);
             SaveButton.IsEnabled = used <= _bufferSize;
@@ -193,7 +231,7 @@ public partial class MacroEditor : UserControl
             UsageText.Foreground = Brushes.OrangeRed;
             SaveButton.IsEnabled = false;
         }
-        DirtyText.Visibility = texts.SequenceEqual(_savedTexts) ? Visibility.Collapsed : Visibility.Visible;
+        DirtyText.Visibility = !_forceDirty && texts.SequenceEqual(_savedTexts) ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void Save_Click(object sender, RoutedEventArgs e)
@@ -218,6 +256,7 @@ public partial class MacroEditor : UserControl
     {
         foreach (var (kind, style) in Styles)
         {
+            if (kind == MacroStepKind.Mouse && !SupportsMouse) continue;
             var chip = MakeChip(style, null);
             chip.ToolTip = style.Help;
             chip.Cursor = Cursors.Hand;
@@ -240,6 +279,7 @@ public partial class MacroEditor : UserControl
         MacroStepKind.Combo => MacroStep.ComboStep("KC_LCTL", "KC_C"),
         MacroStepKind.Down => MacroStep.DownStep("KC_LSFT"),
         MacroStepKind.Up => MacroStep.UpStep("KC_LSFT"),
+        MacroStepKind.Mouse => MacroStep.MouseStep("LEFT"),
         _ => MacroStep.DelayStep(100),
     };
 
@@ -358,8 +398,20 @@ public partial class MacroEditor : UserControl
         MacroStepKind.Text => s.Text.Length == 0 ? L.T("(vacío)", "(empty)") : $"“{s.Text}”",
         MacroStepKind.Combo => string.Join(" + ", s.KeyList.Select(KeyLabel)),
         MacroStepKind.Delay => $"{s.DelayMs} ms",
+        MacroStepKind.Mouse => MouseDetail(s),
         _ => s.KeyList.Count > 0 ? KeyLabel(s.KeyList[0]) : "?",
     };
+
+    private static string MouseDetail(MacroStep s)
+    {
+        var button = MacroMouse.Label(s.KeyList.FirstOrDefault() ?? "?");
+        return s.Mouse switch
+        {
+            MacroMouseAction.Down => L.T($"Pulsar {button}", $"Press {button}"),
+            MacroMouseAction.Up => L.T($"Soltar {button}", $"Release {button}"),
+            _ => L.T($"Clic {button}", $"{button} click"),
+        };
+    }
 
     private string Summary(MacroStep s) => s.Kind switch
     {
@@ -368,6 +420,7 @@ public partial class MacroEditor : UserControl
         MacroStepKind.Combo => $"[{Detail(s)}]",
         MacroStepKind.Down => $"[↓{Detail(s)}]",
         MacroStepKind.Up => $"[↑{Detail(s)}]",
+        MacroStepKind.Mouse => $"[🖱{Detail(s)}]",
         _ => $"⏱{s.DelayMs}",
     };
 
@@ -505,6 +558,24 @@ public partial class MacroEditor : UserControl
                 panel.Children.Add(KeyPicker(code => ReplaceAndRender(step with { Keys = [.. step.KeyList, code] })));
                 break;
 
+            case MacroStepKind.Mouse:
+                var mouseRow = new StackPanel { Orientation = Orientation.Horizontal };
+                var action = new ComboBox { Width = 140, Margin = new Thickness(0, 0, 8, 0) };
+                foreach (var (a, label) in new[] { (MacroMouseAction.Click, L.T("Clic", "Click")), (MacroMouseAction.Down, L.T("Pulsar", "Press")), (MacroMouseAction.Up, L.T("Soltar", "Release")) })
+                    action.Items.Add(new ComboBoxItem { Content = label, Tag = a, IsSelected = step.Mouse == a });
+                var buttonBox = new ComboBox { Width = 160 };
+                foreach (var (name, _) in MacroMouse.Buttons)
+                    buttonBox.Items.Add(new ComboBoxItem { Content = MacroMouse.Label(name), Tag = name, IsSelected = string.Equals(step.KeyList.FirstOrDefault(), name, StringComparison.OrdinalIgnoreCase) });
+                action.SelectionChanged += (_, _) => { if (action.SelectedItem is ComboBoxItem { Tag: MacroMouseAction a }) Replace(step = step with { Mouse = a }); };
+                buttonBox.SelectionChanged += (_, _) => { if (buttonBox.SelectedItem is ComboBoxItem { Tag: string n }) Replace(step = step with { Keys = [n] }); };
+                mouseRow.Children.Add(action);
+                mouseRow.Children.Add(new TextBlock { Text = L.T("botón", "button"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
+                mouseRow.Children.Add(buttonBox);
+                panel.Children.Add(mouseRow);
+                panel.Children.Add(Note(L.T("Experimental: los botones del ratón en macros del AK992 todavía no se han probado en el teclado. «Pulsar» deja el botón pulsado hasta un bloque «Soltar».",
+                    "Experimental: mouse buttons in AK992 macros have not been tested on the keyboard yet. \"Press\" keeps the button down until a \"Release\" block.")));
+                break;
+
             default: // Tap, Down, Up
                 var current = new TextBlock { Text = L.T($"Tecla: {KeyLabel(step.KeyList.FirstOrDefault() ?? "")}", $"Key: {KeyLabel(step.KeyList.FirstOrDefault() ?? "")}"), FontSize = 14, Margin = new Thickness(0, 0, 0, 6) };
                 panel.Children.Add(current);
@@ -570,6 +641,91 @@ public partial class MacroEditor : UserControl
     {
         if (_selected < 0 || _selected >= Steps.Count) return;
         Steps[_selected] = step;
+        Changed();
+    }
+
+    // ───────────────────────── Library ─────────────────────────
+
+    private void Library_Click(object sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu { PlacementTarget = LibraryButton, Placement = PlacementMode.Bottom };
+        var save = new MenuItem { Header = L.T("Guardar en la biblioteca…", "Save to library…"), IsEnabled = _current >= 0 && Steps.Count > 0 };
+        save.Click += (_, _) => SaveToLibrary();
+        var insert = new MenuItem { Header = L.T("Insertar desde la biblioteca…", "Insert from library…"), IsEnabled = _current >= 0 };
+        insert.Click += (_, _) => InsertFromLibrary();
+        menu.Items.Add(save);
+        menu.Items.Add(insert);
+        menu.IsOpen = true;
+    }
+
+    /// <summary>Null when this keyboard can run the macro text, otherwise the reason.</summary>
+    private string? CheckForThisKeyboard(string text)
+    {
+        if (_bytesFor is null) return null;
+        try { _bytesFor([text]); return null; }
+        catch (FormatException ex) { return ex.InnerException?.Message ?? ex.Message; }
+    }
+
+    private MacroLibrary? LoadLibrary()
+    {
+        var (library, error) = MacroLibraryStore.Load();
+        if (error is not null)
+            MessageBox.Show(Window.GetWindow(this), error, L.T("Biblioteca de macros", "Macro library"), MessageBoxButton.OK, MessageBoxImage.Warning);
+        return library;
+    }
+
+    private void SaveToLibrary()
+    {
+        if (_current < 0 || Steps.Count == 0) return;
+        StopCapture();
+        var owner = Window.GetWindow(this);
+        if (LoadLibrary() is not { } library) return;
+        var name = Dialogs.Prompt(owner, L.T("Guardar en la biblioteca", "Save to library"),
+            L.T("Nombre de la macro en la biblioteca:", "Macro name in the library:"), _names.Get(_current) ?? $"M{_current}");
+        if (string.IsNullOrWhiteSpace(name)) return;
+        if (library.Find(name) is { } existing &&
+            MessageBox.Show(owner, L.T($"Ya hay una macro «{existing.Name}» en la biblioteca. ¿Reemplazarla?", $"There is already a macro \"{existing.Name}\" in the library. Replace it?"),
+                L.T("Biblioteca de macros", "Macro library"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        try
+        {
+            var entry = library.Save(name, MacroSteps.ToText(Steps));
+            MacroLibraryStore.Save(library);
+            Message?.Invoke(L.T($"«{entry.Name}» guardada en la biblioteca.", $"\"{entry.Name}\" saved to the library.")
+                + (entry.UsesMouse ? L.T(" Usa el ratón: solo se podrá insertar en macros del AK992.", " It uses the mouse: it can only be inserted in AK992 macros.") : ""));
+        }
+        catch (Exception ex) when (ex is FormatException or System.IO.IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(owner, ex.Message, L.T("Biblioteca de macros", "Macro library"), MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void InsertFromLibrary()
+    {
+        if (_current < 0) return;
+        StopCapture();
+        if (LoadLibrary() is not { } library) return;
+        if (MacroLibraryDialog.Show(Window.GetWindow(this), library, CheckForThisKeyboard, m => Message?.Invoke(m)) is not { } pick) return;
+        List<MacroStep> steps;
+        try { steps = MacroSteps.Parse(pick.Text); }
+        catch (FormatException ex)
+        {
+            MessageBox.Show(Window.GetWindow(this), ex.Message, L.T("Biblioteca de macros", "Macro library"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        // The dialog only lets compatible macros through; check again in case the keyboard changed meanwhile.
+        if (CheckForThisKeyboard(pick.Text) is { } reason)
+        {
+            MessageBox.Show(Window.GetWindow(this), L.T($"Este teclado no puede ejecutar esa macro: {reason}", $"This keyboard cannot run that macro: {reason}"),
+                L.T("Biblioteca de macros", "Macro library"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        if (pick.Append) Steps.AddRange(steps);
+        else
+        {
+            Steps.Clear();
+            Steps.AddRange(steps);
+        }
+        _selected = -1;
         Changed();
     }
 

@@ -88,6 +88,10 @@ public sealed class MacroCodec(KeycodeCatalog catalog)
             i = end + 1;
             if (expr.Length == 0) throw new FormatException(L.T("Expresión vacía '{}'.", "Empty expression '{}'."));
 
+            if (expr.TrimStart('+', '-').StartsWith(MacroMouse.Prefix))
+                throw new FormatException(L.T("Las macros del H83 no pueden usar el ratón: los bloques «Ratón» solo funcionan en el AK992.",
+                    "H83 macros cannot use the mouse: \"Mouse\" blocks only work on the AK992."));
+
             if (int.TryParse(expr, out var ms))
             {
                 if (ms < 0) throw new FormatException(L.T("El retardo debe ser positivo.", "The delay must be positive."));

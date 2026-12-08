@@ -8,12 +8,15 @@ namespace H83Studio.App;
 
 public enum AppTheme { System, Light, Dark }
 
-/// <summary>Interface preferences (language and theme), kept in %AppData%\KBStudio\settings.json.</summary>
+/// <summary>Interface preferences (language, theme) and app options, kept in %AppData%\KBStudio\settings.json.</summary>
 public sealed class AppSettings
 {
     /// <summary>"es" or "en"; null = follow the Windows display language.</summary>
     public string? Language { get; set; }
     public AppTheme Theme { get; set; } = AppTheme.Dark;
+
+    /// <summary>AK992 macros: minimum pause after each event, 1-255 ms (clamp with Ak992Macros.ClampGap when used).</summary>
+    public int Ak992MacroGapMs { get; set; } = H83Studio.Core.Ajazz.Ak992Macros.DefaultGapMs;
 
     private static string FilePath => AppFiles.In("settings.json");
 

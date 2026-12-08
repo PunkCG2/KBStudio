@@ -269,7 +269,17 @@
                 <c:Ak992ColorsPanel x:Name="Ak992Colors" />
             </TabItem>
             <TabItem Header="Macros">
-                <c:MacroEditor x:Name="Ak992MacroEditor" />
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,8,8,0">
+                        <TextBlock Text="{l:Tr 'Pausa mínima entre eventos:', 'Minimum gap between events:'}" VerticalAlignment="Center" />
+                        <TextBox x:Name="Ak992GapBox" Width="48" Margin="8,0,4,0" VerticalAlignment="Center" TextChanged="Ak992GapBox_TextChanged"
+                                 ToolTip="{l:Tr 'Lo que espera el teclado después de cada pulsación o suelta (1-255 ms). Súbelo si algún programa se pierde teclas. Los bloques «Esperar» se suman.', 'How long the keyboard waits after each press or release (1-255 ms). Raise it if a program misses keys. Wait blocks are added on top.'}" />
+                        <TextBlock Text="ms" VerticalAlignment="Center" />
+                        <TextBlock x:Name="Ak992GapNote" Margin="10,0,0,0" Opacity="0.65" VerticalAlignment="Center"
+                                   Text="{l:Tr '(1-255; se aplica al guardar en el teclado)', '(1-255; applied when saving to the keyboard)'}" />
+                    </StackPanel>
+                    <c:MacroEditor x:Name="Ak992MacroEditor" />
+                </DockPanel>
             </TabItem>
             <TabItem Header="{l:Tr 'Prueba de teclas', 'Key tester'}" x:Name="Ak992TesterTab">
                 <c:Ak992TesterPanel x:Name="Ak992Tester" />

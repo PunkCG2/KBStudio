@@ -8,6 +8,15 @@ public readonly record struct Ak992MacroEvent(ushort DelayMs, bool Down, byte Ty
 {
     public const byte TypeModifier = 0x09; // Code = HID modifier mask
     public const byte TypeKey = 0x0A;      // Code = HID usage
+
+    /// <summary>
+    /// Mouse button event. UNTESTED on the real keyboard (to be tried live by the user).
+    /// docs/ak992-protocolo.md §3.5 only says that types 1, 4 and 5 are mouse events (from the official app's .Shoot
+    /// files); it does not give their codes. Type 1 as the button event and Code = button mask (01 left, 02 right,
+    /// 04 middle, 08 back, 10 forward, the same masks as keymap type 0x10 in §3.2) is an inference.
+    /// Types 4 and 5 (probably movement and wheel) are not implemented: their encoding is not documented.
+    /// </summary>
+    public const byte TypeMouseButton = 0x01;
 }
 
 /// <summary>
@@ -17,7 +26,15 @@ public readonly record struct Ak992MacroEvent(ushort DelayMs, bool Down, byte Ty
 public static class Ak992Macros
 {
     public const int SlotCount = 16;
+
+    /// <summary>Macro space reported by the probe on 2026-12-06 (info byte 6 = 24 × 128); used if the info reports none.</summary>
+    public const int DefaultMacroBytes = 3072;
+
+    /// <summary>The macro space to use: what the keyboard's info reports, or <see cref="DefaultMacroBytes"/>.</summary>
+    public static int MacroSpace(int reported) => reported > 0 ? reported : DefaultMacroBytes;
+    /// <summary>Default minimum pause after each event; the user can change it from 1 to 255 ms (settings.json).</summary>
     public const ushort DefaultGapMs = 10;
+    public const int MinGapMs = 1, MaxGapMs = 255;
     private const int HeaderSize = 0x10;
 
     // US layout: character → (usage, shift).
@@ -46,11 +63,19 @@ public static class Ak992Macros
         return d;
     }
 
-    /// <summary>Events for one macro. Throws <see cref="FormatException"/> with a message for the user.</summary>
-    public static List<Ak992MacroEvent> Compile(string text, KeycodeCatalog catalog)
+    /// <summary>A stored gap setting brought into the valid range (1-255 ms).</summary>
+    public static int ClampGap(int ms) => Math.Clamp(ms, MinGapMs, MaxGapMs);
+
+    /// <summary>
+    /// Events for one macro. Every event waits <paramref name="gapMs"/> (1-255 ms) after it; Wait blocks add to that.
+    /// Throws <see cref="FormatException"/> with a message for the user.
+    /// </summary>
+    public static List<Ak992MacroEvent> Compile(string text, KeycodeCatalog catalog, int gapMs = DefaultGapMs)
     {
+        ArgumentOutOfRangeException.ThrowIfLessThan(gapMs, MinGapMs);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(gapMs, MaxGapMs);
         var events = new List<Ak992MacroEvent>();
-        void Add(bool down, byte type, byte code) => events.Add(new Ak992MacroEvent(DefaultGapMs, down, type, code));
+        void Add(bool down, byte type, byte code) => events.Add(new Ak992MacroEvent((ushort)gapMs, down, type, code));
         void Wait(int ms)
         {
             // The delay of an event is the pause after it (as recorded by the official app).
@@ -93,6 +118,14 @@ public static class Ak992Macros
                 case MacroStepKind.Delay:
                     Wait(step.DelayMs);
                     break;
+                case MacroStepKind.Mouse:
+                    // UNTESTED on the real keyboard: see Ak992MacroEvent.TypeMouseButton.
+                    var button = step.KeyList.Count > 0 ? step.KeyList[0] : "";
+                    if (!MacroMouse.TryMask(button, out var mask))
+                        throw new FormatException(L.T($"Botón de ratón desconocido «{button}».", $"Unknown mouse button \"{button}\"."));
+                    if (step.Mouse != MacroMouseAction.Up) Add(true, Ak992MacroEvent.TypeMouseButton, mask);
+                    if (step.Mouse != MacroMouseAction.Down) Add(false, Ak992MacroEvent.TypeMouseButton, mask);
+                    break;
             }
         }
         return events;
@@ -123,6 +156,21 @@ public static class Ak992Macros
     /// <summary>Bytes the blob takes for these macros (each macro = its event lists).</summary>
     public static int BlobSize(IReadOnlyList<IReadOnlyList<Ak992MacroEvent>> macros) =>
         HeaderSize + 6 * macros.Count + 4 * macros.Sum(m => m.Count);
+
+    /// <summary>
+    /// Bytes the blob takes for these macro texts. Throws <see cref="FormatException"/> naming the first macro
+    /// that cannot be compiled (the original error is the inner exception). The gap does not change the size.
+    /// </summary>
+    public static int BlobSizeFor(IReadOnlyList<string> texts, KeycodeCatalog catalog)
+    {
+        var compiled = new List<IReadOnlyList<Ak992MacroEvent>>(texts.Count);
+        for (int i = 0; i < texts.Count; i++)
+        {
+            try { compiled.Add(Compile(texts[i], catalog)); }
+            catch (FormatException ex) { throw new FormatException($"Macro M{i}: {ex.Message}", ex); }
+        }
+        return BlobSize(compiled);
+    }
 
     /// <summary>The 0x15 blob: AA 55, total length, count, 10 reserved bytes, offsets, then each macro.</summary>
     public static byte[] Build(IReadOnlyList<IReadOnlyList<Ak992MacroEvent>> macros)

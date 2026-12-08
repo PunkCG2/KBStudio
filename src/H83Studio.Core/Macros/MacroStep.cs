@@ -2,13 +2,19 @@ using System.Text;
 
 namespace H83Studio.Core.Macros;
 
-public enum MacroStepKind { Text, Tap, Combo, Down, Up, Delay }
+public enum MacroStepKind { Text, Tap, Combo, Down, Up, Delay, Mouse }
+
+/// <summary>What a <see cref="MacroStepKind.Mouse"/> block does with its button.</summary>
+public enum MacroMouseAction { Click, Down, Up }
 
 /// <summary>
 /// One block of a macro. Keys are keycode names (e.g. "KC_LCTL"); Text is typed literally; DelayMs waits.
 /// Tap/Down/Up use exactly one key; Combo uses two or more (pressed in order, released in reverse).
+/// Mouse uses one button name from <see cref="MacroMouse.Buttons"/> in Keys and <see cref="Mouse"/> for the action;
+/// only keyboards that can send mouse events in macros (the AK992) accept it.
 /// </summary>
-public sealed record MacroStep(MacroStepKind Kind, string Text = "", IReadOnlyList<string>? Keys = null, int DelayMs = 0)
+public sealed record MacroStep(MacroStepKind Kind, string Text = "", IReadOnlyList<string>? Keys = null, int DelayMs = 0,
+    MacroMouseAction Mouse = MacroMouseAction.Click)
 {
     public IReadOnlyList<string> KeyList => Keys ?? [];
 
@@ -18,6 +24,49 @@ public sealed record MacroStep(MacroStepKind Kind, string Text = "", IReadOnlyLi
     public static MacroStep DownStep(string key) => new(MacroStepKind.Down, Keys: [key]);
     public static MacroStep UpStep(string key) => new(MacroStepKind.Up, Keys: [key]);
     public static MacroStep DelayStep(int ms) => new(MacroStepKind.Delay, DelayMs: ms);
+    public static MacroStep MouseStep(string button, MacroMouseAction action = MacroMouseAction.Click) =>
+        new(MacroStepKind.Mouse, Keys: [button], Mouse: action);
+}
+
+/// <summary>
+/// Mouse buttons a macro can use. In the text syntax a button is written with '@': {@LEFT} clicks,
+/// {+@LEFT} presses and {-@LEFT} releases.
+/// </summary>
+public static class MacroMouse
+{
+    public const char Prefix = '@';
+
+    /// <summary>Button names in display order, with the bit each one has in a mouse button mask.</summary>
+    public static readonly IReadOnlyList<(string Name, byte Mask)> Buttons =
+    [
+        ("LEFT", 0x01), ("RIGHT", 0x02), ("MIDDLE", 0x04), ("BACK", 0x08), ("FORWARD", 0x10),
+    ];
+
+    public static bool TryMask(string name, out byte mask)
+    {
+        foreach (var (n, m) in Buttons)
+            if (string.Equals(n, name, StringComparison.OrdinalIgnoreCase)) { mask = m; return true; }
+        mask = 0;
+        return false;
+    }
+
+    /// <summary>The button name in the interface language.</summary>
+    public static string Label(string name) => name.ToUpperInvariant() switch
+    {
+        "LEFT" => L.T("Izquierdo", "Left"),
+        "RIGHT" => L.T("Derecho", "Right"),
+        "MIDDLE" => L.T("Central", "Middle"),
+        "BACK" => L.T("Atrás", "Back"),
+        "FORWARD" => L.T("Adelante", "Forward"),
+        _ => name,
+    };
+
+    /// <summary>True when the macro text has any mouse block.</summary>
+    public static bool Uses(string text)
+    {
+        try { return MacroSteps.Parse(text).Any(s => s.Kind == MacroStepKind.Mouse); }
+        catch (FormatException) { return false; }
+    }
 }
 
 /// <summary>Converts between the macro text syntax used by <see cref="MacroCodec"/> and a list of blocks.</summary>
@@ -51,6 +100,9 @@ public static class MacroSteps
             FlushText();
 
             if (int.TryParse(expr, out var ms)) steps.Add(MacroStep.DelayStep(ms));
+            else if (expr[0] == MacroMouse.Prefix) steps.Add(MacroStep.MouseStep(expr[1..].ToUpperInvariant()));
+            else if (expr[0] is '+' or '-' && expr.Length > 1 && expr[1] == MacroMouse.Prefix)
+                steps.Add(MacroStep.MouseStep(expr[2..].ToUpperInvariant(), expr[0] == '+' ? MacroMouseAction.Down : MacroMouseAction.Up));
             else if (expr[0] == '+') steps.Add(MacroStep.DownStep(expr[1..]));
             else if (expr[0] == '-') steps.Add(MacroStep.UpStep(expr[1..]));
             else
@@ -118,6 +170,10 @@ public static class MacroSteps
                 case MacroStepKind.Down: if (s.KeyList.Count > 0) sb.Append("{+").Append(s.KeyList[0]).Append('}'); break;
                 case MacroStepKind.Up: if (s.KeyList.Count > 0) sb.Append("{-").Append(s.KeyList[0]).Append('}'); break;
                 case MacroStepKind.Delay: sb.Append('{').Append(Math.Max(0, s.DelayMs)).Append('}'); break;
+                case MacroStepKind.Mouse when s.KeyList.Count > 0:
+                    sb.Append('{').Append(s.Mouse switch { MacroMouseAction.Down => "+", MacroMouseAction.Up => "-", _ => "" })
+                      .Append(MacroMouse.Prefix).Append(s.KeyList[0]).Append('}');
+                    break;
             }
         }
         return sb.ToString();

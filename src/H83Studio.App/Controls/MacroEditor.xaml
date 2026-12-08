@@ -31,7 +31,9 @@
                               ToolTip="{l:Tr 'Guarda las pausas de 100 ms o más entre teclas como bloques «Esperar»', 'Saves pauses of 100 ms or more between keys as &quot;Wait&quot; blocks'}" />
                     <Button x:Name="RecordButton" Click="Record_Click" MinWidth="120" Focusable="False"
                             ToolTip="{l:Tr 'Escribe en el teclado y la app convierte lo que haces en bloques. Detén con el ratón.', 'Type on the keyboard and the app turns what you do into blocks. Stop with the mouse.'}" />
-                    <Button Content="{l:Tr 'Vaciar', 'Clear'}" Margin="6,0,0,0" Click="Clear_Click" Focusable="False" />
+                    <Button x:Name="LibraryButton" Content="{l:Tr 'Biblioteca ▾', 'Library ▾'}" Margin="0,0,6,0" Click="Library_Click" Focusable="False"
+                            ToolTip="{l:Tr 'Guardar esta macro en la biblioteca, o insertar una guardada (compartida por los dos teclados)', 'Save this macro to the library, or insert a saved one (shared by both keyboards)'}" />
+                    <Button Content="{l:Tr 'Vaciar', 'Clear'}" Click="Clear_Click" Focusable="False" />
                     <ToggleButton x:Name="TextModeToggle" Content="{l:Tr 'Texto avanzado', 'Advanced text'}" Margin="6,0,0,0" Checked="TextMode_Changed" Unchecked="TextMode_Changed"
                                   ToolTip="{l:Tr 'Ver y editar la macro con la sintaxis de texto de VIA', 'View and edit the macro using the VIA text syntax'}" />
                 </StackPanel>
