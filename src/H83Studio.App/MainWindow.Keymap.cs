@@ -113,7 +113,7 @@ public partial class MainWindow
         if (_layer >= s.LayerCount) _layer = 0;
 
         RefreshKeymap();
-        BuildPicker(SearchBox.Text);
+        BuildPicker();
         PopulateLighting();
         PerKeyView.Load(s, _def, (r, c) => Label(s.Keymap[0, r, c]));
         PopulateMacros();
@@ -267,10 +267,20 @@ public partial class MainWindow
         RefreshKeymap();
     }
 
-    private void BuildPicker(string? filter)
+    private Controls.PickerFilter? _pickerFilter;
+    private IReadOnlyDictionary<(string Category, string Code), string>? _keycodeSearch;
+
+    /// <summary>
+    /// Builds every picker button once; the search box only shows or hides them (Controls.PickerFilter), so typing
+    /// never rebuilds the picker. Rebuilt when the keyboard or the macro names change.
+    /// </summary>
+    private void BuildPicker()
     {
+        _pickerFilter ??= new Controls.PickerFilter(SearchBox, SearchClearButton, PickerTabs, SearchEmptyText);
+        _keycodeSearch ??= PickerSearch.KeycodeIndex();
         int selected = Math.Max(0, PickerTabs.SelectedIndex);
         PickerTabs.Items.Clear();
+        _pickerFilter.Clear();
         int macroCount = _session?.MacroCount ?? 16;
         var pickerStyle = (Style)FindResource("PickerKey");
         foreach (var cat in _catalog.Categories)
@@ -280,14 +290,7 @@ public partial class MainWindow
             if (cat.Id == "macro") entries = entries.Take(macroCount);
             if (cat.Id == "layers" && _session is not null)
                 entries = entries.Where(e => LayerArgument(e.Code) is not int n || n < _session.LayerCount);
-            if (!string.IsNullOrWhiteSpace(filter))
-            {
-                var f = filter.Trim();
-                entries = entries.Where(e => e.Code.Contains(f, StringComparison.OrdinalIgnoreCase)
-                    || Label(e.Value).Contains(f, StringComparison.OrdinalIgnoreCase)
-                    || e.Label.Contains(f, StringComparison.OrdinalIgnoreCase)
-                    || (e.Title?.Contains(f, StringComparison.OrdinalIgnoreCase) ?? false));
-            }
+            var keys = new List<(Button, string)>();
             foreach (var entry in entries)
             {
                 var label = Label(entry.Value);
@@ -299,14 +302,17 @@ public partial class MainWindow
                 };
                 b.Click += (_, _) => Assign(entry.Value);
                 panel.Children.Add(b);
+                // Both languages, code and explanation from the index; plus the cap label (macro names).
+                var text = _keycodeSearch.TryGetValue((cat.Id, entry.Code), out var indexed) ? indexed
+                    : PickerSearch.Index(entry.Code, entry.Label, entry.Title, cat.Label);
+                keys.Add((b, $"{text} {PickerSearch.Normalize(label)}"));
             }
-            PickerTabs.Items.Add(new TabItem
-            {
-                Header = $"{cat.Label} ({panel.Children.Count})",
-                Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalAlignment = VerticalAlignment.Top },
-            });
+            var tab = new TabItem { Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalAlignment = VerticalAlignment.Top } };
+            PickerTabs.Items.Add(tab);
+            _pickerFilter.Add(tab, cat.Label, keys);
         }
         PickerTabs.SelectedIndex = Math.Min(selected, PickerTabs.Items.Count - 1);
+        _pickerFilter.Apply();
     }
 
     /// <summary>Key label; macro keys show the macro's name when it has one.</summary>
@@ -324,20 +330,6 @@ public partial class MainWindow
         if (open < 0) return null;
         int end = comma > open ? comma : close;
         return int.TryParse(code[(open + 1)..end], out var n) ? n : null;
-    }
-
-    private readonly DispatcherTimer _searchTimer = new() { Interval = TimeSpan.FromMilliseconds(200) };
-
-    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        // Rebuilding the picker creates hundreds of buttons: wait until typing pauses.
-        if (_searchTimer.Tag is null)
-        {
-            _searchTimer.Tag = true;
-            _searchTimer.Tick += (_, _) => { _searchTimer.Stop(); BuildPicker(SearchBox.Text); };
-        }
-        _searchTimer.Stop();
-        _searchTimer.Start();
     }
 
     private void AssignManual_Click(object sender, RoutedEventArgs e) => AssignManual();

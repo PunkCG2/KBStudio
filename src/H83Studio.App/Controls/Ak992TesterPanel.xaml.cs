@@ -173,16 +173,21 @@ public partial class Ak992TesterPanel : UserControl
     private void MarkUntestable()
     {
         // Keys that send nothing on their own (Fn, keys set to no function) cannot be tested: shown faded.
-        var testable = GetKeymap?.Invoke() is { } km ? TestableSlots(km).ToHashSet() : null;
+        var keymap = GetKeymap?.Invoke();
+        var testable = keymap is null ? null : TestableSlots(keymap).ToHashSet();
         foreach (var s in Ak992Layout.Slots)
         {
             if (Keyboard.KeyButton(0, s) is not { } b) continue;
             bool untestable = testable is not null && !testable.Contains(s);
             b.Opacity = untestable ? 0.35 : 1;
-            b.ToolTip = untestable
-                ? L.T($"{Ak992Layout.PhysicalName(s)}: no envía nada al PC por sí sola, no se puede probar aquí",
-                      $"{Ak992Layout.PhysicalName(s)}: sends nothing to the PC on its own, cannot be tested here")
-                : Ak992Layout.PhysicalName(s);
+            var type = keymap?[s].Type ?? 0;
+            b.ToolTip = !untestable ? Ak992Layout.PhysicalName(s)
+                // Mouse buttons and system controls do reach the PC, but not as keyboard input this tab listens to.
+                : type is Ak992Action.TypeMouse or Ak992Action.TypeSystem
+                ? L.T($"{Ak992Layout.PhysicalName(s)}: envía un clic de ratón o una orden de sistema, que esta prueba no capta",
+                      $"{Ak992Layout.PhysicalName(s)}: sends a mouse click or a system command, which this test does not capture")
+                : L.T($"{Ak992Layout.PhysicalName(s)}: no envía nada al PC por sí sola, no se puede probar aquí",
+                      $"{Ak992Layout.PhysicalName(s)}: sends nothing to the PC on its own, cannot be tested here");
         }
     }
 

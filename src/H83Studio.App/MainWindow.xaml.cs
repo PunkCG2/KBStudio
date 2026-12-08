@@ -78,13 +78,13 @@ public partial class MainWindow : Window
         BuildTesterLegend();
 
         SupportedList.ItemsSource = SupportedKeyboard.All;
-        BuildPicker(null);
+        BuildPicker();
         BuildColorSwatches();
         MacroEditorView.SaveRequested += SaveMacros;
         PerKeyView.RunDevice = (action, success) => Device(action, success);
         PerKeyView.GeneralLightingChanged += PopulateLighting;
         PerKeyView.Load(null, _def, (_, _) => "");
-        MacroEditorView.MacroRenamed += (_, _) => { BuildPicker(SearchBox.Text); RefreshKeymap(); };
+        MacroEditorView.MacroRenamed += (_, _) => { BuildPicker(); RefreshKeymap(); };
         RefreshBackups();
         EffectColorPicker.ColorPicked += (_, _) =>
         {

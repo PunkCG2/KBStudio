@@ -2,7 +2,6 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Threading;
 using H83Studio.Core;
 using H83Studio.Core.Ajazz;
 using H83Studio.Core.Keycodes;
@@ -16,7 +15,7 @@ public partial class Ak992KeysPanel : UserControl
     private static readonly Brush ChangedBrush = new SolidColorBrush(Color.FromArgb(0x55, 0x3D, 0x8B, 0xFF));
 
     private readonly KeycodeCatalog _catalog = KeycodeCatalog.Default;
-    private readonly DispatcherTimer _searchTimer = new() { Interval = TimeSpan.FromMilliseconds(200) };
+    private readonly PickerFilter _filter;
     private Ak992Device? _device;
     private Ak992Keymap? _factory;
     private Ak992Keymap? _current;
@@ -40,7 +39,7 @@ public partial class Ak992KeysPanel : UserControl
         Keyboard.Build(Ak992Layout.Definition);
         Keyboard.KeyClicked += k => Select(k.Col);
         Keyboard.KeyMenu = KeyMenu;
-        _searchTimer.Tick += (_, _) => { _searchTimer.Stop(); BuildPicker(); };
+        _filter = new PickerFilter(SearchBox, SearchClearButton, PickerTabs, SearchEmptyText);
         BuildPicker();
     }
 
@@ -128,12 +127,13 @@ public partial class Ak992KeysPanel : UserControl
 
     private sealed record Choice(string Label, string Tooltip, Func<Ak992Action> Action);
 
-    private IEnumerable<(string Category, Choice Choice)> Choices()
+    /// <summary>Picker keys by category, with texts from <paramref name="catalog"/> and the current language (see L.In).</summary>
+    private IEnumerable<(string Category, Choice Choice)> Choices(KeycodeCatalog catalog)
     {
         Choice Key(byte usage, string? tip = null)
         {
-            var label = _catalog.ToLabel(usage);
-            return new Choice(label, tip ?? (_catalog.Explain(usage) ?? label), () => Ak992Action.Key(usage, Mods()));
+            var label = catalog.ToLabel(usage);
+            return new Choice(label, tip ?? (catalog.Explain(usage) ?? label), () => Ak992Action.Key(usage, Mods()));
         }
         IEnumerable<byte> Range(int from, int to) => Enumerable.Range(from, to - from + 1).Select(i => (byte)i);
 
@@ -144,6 +144,15 @@ public partial class Ak992KeysPanel : UserControl
             yield return (L.T("Modificadores", "Modifiers"), new Choice(name, L.T($"{name} (sola)", $"{name} (alone)"), () => new Ak992Action(Ak992Action.TypeKey, (byte)(bit | Mods()), 0)));
         foreach (var (usage, name) in Ak992Action.ConsumerNames)
             yield return (L.T("Multimedia", "Media"), new Choice(name, $"{name} (Consumer 0x{usage:X4})", () => Ak992Action.Consumer(usage)));
+        // Mouse buttons and system controls: seen in the official app (docs/ak992-protocolo.md §3.2), untested on this keyboard.
+        foreach (var (button, name) in Ak992Action.MouseButtonNames)
+            yield return (L.T("Ratón", "Mouse"), new Choice(name,
+                L.T($"{name}: la tecla actúa como un botón del ratón (10 {button:X2} 00). Sin probar en este teclado.", $"{name}: the key acts as a mouse button (10 {button:X2} 00). Untested on this keyboard."),
+                () => Ak992Action.Mouse(button)));
+        foreach (var (code, name) in Ak992Action.SystemNames)
+            yield return (L.T("Sistema", "System"), new Choice(name,
+                L.T($"{name}: orden de sistema para el PC (40 {code:X2} 00). Sin probar en este teclado.", $"{name}: system command for the PC (40 {code:X2} 00). Untested on this keyboard."),
+                () => Ak992Action.SystemControl(code)));
         yield return (L.T("Especiales", "Special"), new Choice("Fn", L.T("Tecla Fn del teclado (da acceso a la capa Fn)", "Keyboard Fn key (gives access to the Fn layer)"), () => Ak992Action.Fn));
     }
 
@@ -151,31 +160,45 @@ public partial class Ak992KeysPanel : UserControl
         (byte)((ModCtrl.IsChecked == true ? 0x01 : 0) | (ModShift.IsChecked == true ? 0x02 : 0) |
                (ModAlt.IsChecked == true ? 0x04 : 0) | (ModWin.IsChecked == true ? 0x08 : 0));
 
+    private List<string>? _choiceSearch;
+
+    /// <summary>Search text of each choice (same order as Choices): labels, tooltips and category in Spanish and English.</summary>
+    private List<string> ChoiceSearch()
+    {
+        if (_choiceSearch is not null) return _choiceSearch;
+        var es = L.In(false, () => Choices(KeycodeCatalog.For(false)).ToList());
+        var en = L.In(true, () => Choices(KeycodeCatalog.For(true)).ToList());
+        return _choiceSearch = es.Zip(en, (a, b) => PickerSearch.Index(
+            a.Choice.Label, a.Choice.Tooltip, a.Category, b.Choice.Label, b.Choice.Tooltip, b.Category)).ToList();
+    }
+
+    /// <summary>Builds every picker button once; the search box only shows or hides them (PickerFilter).</summary>
     private void BuildPicker()
     {
         int selectedTab = Math.Max(0, PickerTabs.SelectedIndex);
         PickerTabs.Items.Clear();
+        _filter.Clear();
         var style = (Style)FindResource("PickerKey");
-        var filter = SearchBox.Text.Trim();
-        foreach (var group in Choices().GroupBy(c => c.Category))
+        var search = ChoiceSearch();
+        var choices = Choices(_catalog).Select((c, i) => (c.Category, c.Choice, Search: search[i]));
+        foreach (var group in choices.GroupBy(c => c.Category))
         {
             var panel = new WrapPanel();
-            foreach (var (_, choice) in group)
+            var keys = new List<(Button, string)>();
+            foreach (var (_, choice, text) in group)
             {
-                if (filter.Length > 0 && !choice.Label.Contains(filter, StringComparison.OrdinalIgnoreCase)
-                    && !choice.Tooltip.Contains(filter, StringComparison.OrdinalIgnoreCase)) continue;
                 var b = new Button { Content = choice.Label.Length == 0 ? " " : choice.Label, ToolTip = choice.Tooltip, Style = style };
                 b.Click += (_, _) => Assign(choice.Action());
                 panel.Children.Add(b);
+                keys.Add((b, text));
             }
-            PickerTabs.Items.Add(new TabItem
-            {
-                Header = $"{group.Key} ({panel.Children.Count})",
-                Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalAlignment = VerticalAlignment.Top },
-            });
+            var tab = new TabItem { Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalAlignment = VerticalAlignment.Top } };
+            PickerTabs.Items.Add(tab);
+            _filter.Add(tab, group.Key, keys);
         }
         PickerTabs.Items.Add(BuildMacroTab(style));
         PickerTabs.SelectedIndex = Math.Min(selectedTab, PickerTabs.Items.Count - 1);
+        _filter.Apply();
     }
 
     private RadioButton? _macroOnce, _macroHeld, _macroTimes;
@@ -203,6 +226,7 @@ public partial class Ak992KeysPanel : UserControl
         root.Children.Add(modes);
 
         var panel = new WrapPanel();
+        var keys = new List<(Button, string)>();
         for (int i = 0; i < Ak992Macros.SlotCount; i++)
         {
             int index = i;
@@ -214,9 +238,12 @@ public partial class Ak992KeysPanel : UserControl
             };
             b.Click += (_, _) => Assign(MacroAction(index));
             panel.Children.Add(b);
+            keys.Add((b, PickerSearch.Index($"M{i}", name, "macro")));
         }
         root.Children.Add(panel);
-        return new TabItem { Header = $"Macros ({Ak992Macros.SlotCount})", Content = new ScrollViewer { Content = root, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalAlignment = VerticalAlignment.Top } };
+        var tab = new TabItem { Content = new ScrollViewer { Content = root, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalAlignment = VerticalAlignment.Top } };
+        _filter.Add(tab, "Macros", keys);
+        return tab;
     }
 
     private Ak992Action MacroAction(int index)
@@ -235,12 +262,6 @@ public partial class Ak992KeysPanel : UserControl
     {
         BuildPicker();
         RefreshKeys();
-    }
-
-    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        _searchTimer.Stop();
-        _searchTimer.Start();
     }
 
     // ───────────────────────── Writing ─────────────────────────

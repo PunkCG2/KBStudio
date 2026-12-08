@@ -23,7 +23,10 @@
         <DockPanel Margin="0,12,0,0">
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
                 <TextBlock Text="{l:Tr '🔍 Buscar tecla:', '🔍 Search key:'}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                <TextBox x:Name="SearchBox" Width="220" TextChanged="SearchBox_TextChanged" ToolTip="{l:Tr 'Filtra la lista por nombre. Ej: vol, enter, F5', 'Filters the list by name. E.g.: vol, enter, F5'}" />
+                <TextBox x:Name="SearchBox" Width="220" VerticalContentAlignment="Center"
+                         ToolTip="{l:Tr 'Filtra las teclas por nombre (en español o inglés), código o explicación. Ej: vol, enter, F5, ratón. Esc borra.', 'Filters the keys by name (Spanish or English), code or explanation. E.g.: vol, enter, F5, mouse. Esc clears.'}" />
+                <Button x:Name="SearchClearButton" Content="×" Margin="4,0,0,0" Padding="8,0" Visibility="Collapsed"
+                        ToolTip="{l:Tr 'Borrar la búsqueda (Esc)', 'Clear the search (Esc)'}" />
                 <TextBlock Text="{l:Tr 'Con:', 'With:'}" VerticalAlignment="Center" Margin="20,0,6,0"
                            ToolTip="{l:Tr 'Marca modificadores para que la tecla elegida los pulse a la vez (ej: Ctrl + C)', 'Check modifiers so the chosen key presses them at the same time (e.g. Ctrl + C)'}" />
                 <CheckBox x:Name="ModCtrl" Content="Ctrl" VerticalAlignment="Center" Margin="0,0,10,0" />
@@ -31,6 +34,8 @@
                 <CheckBox x:Name="ModAlt" Content="Alt" VerticalAlignment="Center" Margin="0,0,10,0" />
                 <CheckBox x:Name="ModWin" Content="Win" VerticalAlignment="Center" />
             </StackPanel>
+            <TextBlock x:Name="SearchEmptyText" DockPanel.Dock="Top" Visibility="Collapsed" Opacity="0.7" Margin="0,8,0,0"
+                       Text="{l:Tr 'Nada coincide con la búsqueda.', 'Nothing matches the search.'}" />
             <TabControl x:Name="PickerTabs" />
         </DockPanel>
     </DockPanel>

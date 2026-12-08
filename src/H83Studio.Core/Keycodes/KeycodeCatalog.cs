@@ -16,7 +16,8 @@ public sealed partial class KeycodeCatalog
 {
     private static readonly string[] PickerCategoryIds = ["basic", "media", "macro", "layers", "special", "qmk_lighting", "custom"];
 
-    private static readonly Dictionary<string, string> CategoryLabels = new()
+    // The tables below are methods, not fields: each catalog builds them in its own language (see For).
+    private static Dictionary<string, string> CategoryLabels() => new()
     {
         ["basic"] = L.T("Básicas", "Basic"),
         ["media"] = L.T("Multimedia", "Media"),
@@ -28,7 +29,7 @@ public sealed partial class KeycodeCatalog
     };
 
     // Vendor keycodes of the H83 Pro factory firmware (CUSTOM(n)), named after the user manual.
-    private static readonly Dictionary<int, (string Label, string Title)> FactoryCustom = new()
+    private static Dictionary<int, (string Label, string Title)> FactoryCustom() => new()
     {
         [0] = ("BT1", L.T("Bluetooth canal 1. Toque = cambiar a este canal; mantener = emparejar (la tecla parpadea rápido).", "Bluetooth channel 1. Tap = switch to this channel; hold = pair (the key blinks fast).")),
         [1] = ("BT2", L.T("Bluetooth canal 2. Toque = cambiar a este canal; mantener = emparejar (la tecla parpadea rápido).", "Bluetooth channel 2. Tap = switch to this channel; hold = pair (the key blinks fast).")),
@@ -39,7 +40,7 @@ public sealed partial class KeycodeCatalog
     };
 
     // Clearer cap labels for keycodes the H83 Pro's layer 1 uses by default.
-    private static readonly Dictionary<string, string> ManualLabels = new()
+    private static Dictionary<string, string> ManualLabels() => new()
     {
         ["QK_CLEAR_EEPROM"] = L.T("Fábrica\n(3 s)", "Factory\n(3 s)"),
         ["RESET"] = L.T("Modo\nDFU", "DFU\nmode"),
@@ -47,7 +48,7 @@ public sealed partial class KeycodeCatalog
     };
 
     // Explanations taken from the user manual for standard keycodes the H83 Pro uses in a particular way.
-    private static readonly Dictionary<string, string> ManualTitles = new()
+    private static Dictionary<string, string> ManualTitles() => new()
     {
         ["QK_CLEAR_EEPROM"] = L.T("Mantener 3 s: restaura los ajustes de fábrica (las luces parpadean 3 veces en rojo). " +
                               "Borra el mapa de teclas, las macros y la iluminación, incluidos los colores por tecla.",
@@ -69,6 +70,7 @@ public sealed partial class KeycodeCatalog
     private readonly Dictionary<ushort, string> _labelByValue = new();
     private readonly Dictionary<ushort, string> _titleByValue = new();
     private readonly Dictionary<string, int> _consts = new();
+    private readonly Dictionary<string, string> _manualTitles = ManualTitles();
 
     public IReadOnlyList<KeycodeCategory> Categories { get; }
 
@@ -77,6 +79,8 @@ public sealed partial class KeycodeCatalog
     private KeycodeCatalog(JsonDocument doc)
     {
         var root = doc.RootElement;
+        var categoryLabels = CategoryLabels();
+        var factoryCustom = FactoryCustom();
         foreach (var p in root.GetProperty("consts").EnumerateObject()) _consts[p.Name] = p.Value.GetInt32();
         foreach (var p in root.GetProperty("named").EnumerateObject())
         {
@@ -104,19 +108,19 @@ public sealed partial class KeycodeCatalog
                 if (id == "layers") (label, title) = DescribeLayerKey(code, label, title);
                 if (id == "custom")
                 {
-                    if (!FactoryCustom.TryGetValue(value - root.GetProperty("consts").GetProperty("_QK_KB").GetInt32(), out var f)) continue;
+                    if (!factoryCustom.TryGetValue(value - root.GetProperty("consts").GetProperty("_QK_KB").GetInt32(), out var f)) continue;
                     (label, title) = f;
                 }
-                if (ManualTitles.TryGetValue(code, out var manual)) title = manual;
+                if (_manualTitles.TryGetValue(code, out var manual)) title = manual;
                 if (title is not null) _titleByValue.TryAdd(value, title);
                 entries.Add(new KeycodeEntry(code, label, title, value));
                 _labelByValue.TryAdd(value, label);
                 _byName.TryAdd(code, value);
             }
             if (Array.IndexOf(PickerCategoryIds, id) >= 0)
-                categories.Add(new KeycodeCategory(id, CategoryLabels.GetValueOrDefault(id, id), entries));
+                categories.Add(new KeycodeCategory(id, categoryLabels.GetValueOrDefault(id, id), entries));
         }
-        foreach (var (code, label) in ManualLabels)
+        foreach (var (code, label) in ManualLabels())
             if (_byName.TryGetValue(code, out var v)) _labelByValue[v] = label;
         Categories = categories.OrderBy(c => Array.IndexOf(PickerCategoryIds, c.Id)).ToList();
     }
@@ -154,6 +158,18 @@ public sealed partial class KeycodeCatalog
             ?? throw new InvalidOperationException("keycodes.json resource missing.");
         using var doc = JsonDocument.Parse(s);
         return new KeycodeCatalog(doc);
+    }
+
+    private static readonly KeycodeCatalog?[] ByLanguage = new KeycodeCatalog?[2];
+
+    /// <summary>
+    /// The catalog with its labels and explanations in Spanish or English, whatever the interface language
+    /// (the picker search accepts both). Built once per language.
+    /// </summary>
+    public static KeycodeCatalog For(bool english)
+    {
+        int i = english ? 1 : 0;
+        return ByLanguage[i] ?? Interlocked.CompareExchange(ref ByLanguage[i], L.In(english, LoadEmbedded), null) ?? ByLanguage[i]!;
     }
 
     private int C(string name) => _consts[name];
@@ -194,7 +210,7 @@ public sealed partial class KeycodeCatalog
     public string? Explain(ushort value)
     {
         if (_titleByValue.TryGetValue(value, out var t)) return t;
-        return _nameByValue.TryGetValue(value, out var n) && ManualTitles.TryGetValue(n, out var m) ? m : null;
+        return _nameByValue.TryGetValue(value, out var n) && _manualTitles.TryGetValue(n, out var m) ? m : null;
     }
 
     /// <summary>Short label for a key cap.</summary>

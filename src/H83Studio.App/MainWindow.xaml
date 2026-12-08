@@ -49,10 +49,14 @@
                             </StackPanel>
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{l:Tr '🔍 Buscar tecla:', '🔍 Find key:'}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                <TextBox x:Name="SearchBox" Width="220" TextChanged="SearchBox_TextChanged"
-                                         ToolTip="{l:Tr 'Filtra las teclas de abajo por nombre o código. Ej: vol, enter, F5, KC_MUTE', 'Filters the keys below by name or code. E.g. vol, enter, F5, KC_MUTE'}" />
+                                <TextBox x:Name="SearchBox" Width="220" VerticalContentAlignment="Center"
+                                         ToolTip="{l:Tr 'Filtra las teclas de abajo por nombre (en español o inglés), código o explicación. Ej: vol, enter, F5, KC_MUTE, capa. Esc borra.', 'Filters the keys below by name (Spanish or English), code or explanation. E.g. vol, enter, F5, KC_MUTE, layer. Esc clears.'}" />
+                                <Button x:Name="SearchClearButton" Content="×" Margin="4,0,0,0" Padding="8,0" Visibility="Collapsed"
+                                        ToolTip="{l:Tr 'Borrar la búsqueda (Esc)', 'Clear the search (Esc)'}" />
                             </StackPanel>
                         </DockPanel>
+                        <TextBlock x:Name="SearchEmptyText" DockPanel.Dock="Top" Visibility="Collapsed" Opacity="0.7" Margin="0,8,0,0"
+                                   Text="{l:Tr 'Nada coincide con la búsqueda.', 'Nothing matches the search.'}" />
                         <TabControl x:Name="PickerTabs" />
                     </DockPanel>
                 </DockPanel>
