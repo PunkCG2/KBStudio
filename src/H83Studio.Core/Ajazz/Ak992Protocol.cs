@@ -40,6 +40,23 @@ public static class Ak992Protocol
         CmdReadStatus,
     };
 
+    /// <summary>Readable command name for the diagnostics log and the HID trace.</summary>
+    public static string CommandName(byte command) => command switch
+    {
+        CmdBegin => "Begin",
+        CmdEnd => "End",
+        CmdInfo => "Info",
+        CmdReadLighting => "ReadLighting",
+        CmdWriteLighting => "WriteLighting",
+        CmdReadKeymap => "ReadKeymap",
+        CmdWriteKeymap => "WriteKeymap",
+        CmdReadCustomColors => "ReadCustomColors",
+        CmdWriteCustomColors => "WriteCustomColors",
+        CmdWriteMacros => "WriteMacros",
+        CmdReadLedIndex => "ReadLedIndex",
+        _ => $"0x{command:X2}",
+    };
+
     public static ushort Checksum(ReadOnlySpan<byte> report)
     {
         int sum = 0;

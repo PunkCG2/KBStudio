@@ -14,6 +14,8 @@ public sealed class AppSettings
     /// <summary>"es" or "en"; null = follow the Windows display language.</summary>
     public string? Language { get; set; }
     public AppTheme Theme { get; set; } = AppTheme.Dark;
+    /// <summary>"Registro detallado": the diagnostics log and the HID trace also show payload bytes (off by default).</summary>
+    public bool DetailedLog { get; set; }
 
     /// <summary>AK992 macros: minimum pause after each event, 1-255 ms (clamp with Ak992Macros.ClampGap when used).</summary>
     public int Ak992MacroGapMs { get; set; } = H83Studio.Core.Ajazz.Ak992Macros.DefaultGapMs;

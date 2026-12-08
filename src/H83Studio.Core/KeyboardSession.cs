@@ -119,7 +119,9 @@ public sealed class KeyboardSession : IDisposable
     {
         var path = RawHidDevice.Find(definition.VendorId, definition.ProductId);
         if (path is null) return null;
-        var session = new KeyboardSession(new ViaClient(RawHidDevice.Open(path)), definition, catalog);
+        var device = RawHidDevice.Open(path);
+        device.TraceName = "H83";
+        var session = new KeyboardSession(new ViaClient(device), definition, catalog);
         try
         {
             session.Load();

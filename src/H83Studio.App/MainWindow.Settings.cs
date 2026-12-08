@@ -35,6 +35,7 @@ public partial class MainWindow
             theme.Items.Add(item);
         }
         menu.Items.Add(theme);
+        AddDiagnosticsItems(menu);
 
         menu.IsOpen = true;
     }

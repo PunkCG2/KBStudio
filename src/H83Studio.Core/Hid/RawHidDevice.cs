@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
+using H83Studio.Core.Diagnostics;
 
 namespace H83Studio.Core.Hid;
 
@@ -66,10 +67,30 @@ public sealed class RawHidDevice : IDisposable
         return new RawHidDevice(fs, caps.OutputReportByteLength, caps.InputReportByteLength, path);
     }
 
-    /// <summary>Sends a 32-byte command and returns the 32-byte reply.</summary>
+    /// <summary>Name shown for this device in the diagnostics log and the HID trace.</summary>
+    public string TraceName { get; set; } = "VIA";
+
+    /// <summary>Sends a 32-byte command and returns the 32-byte reply. Every VIA command goes through here, so this is where it is traced.</summary>
     public byte[] Transact(ReadOnlySpan<byte> payload, int timeoutMs = 1000)
     {
         if (payload.Length > PayloadSize) throw new ArgumentException("Payload larger than 32 bytes.");
+        long start = System.Diagnostics.Stopwatch.GetTimestamp();
+        int skipped = 0;
+        try
+        {
+            var reply = TransactCore(payload, timeoutMs, ref skipped);
+            HidTrace.Via(TraceName, payload, reply, skipped, start, null);
+            return reply;
+        }
+        catch (Exception ex)
+        {
+            HidTrace.Via(TraceName, payload, null, skipped, start, ex);
+            throw;
+        }
+    }
+
+    private byte[] TransactCore(ReadOnlySpan<byte> payload, int timeoutMs, ref int skipped)
+    {
         var output = new byte[_outLen]; // byte 0 = report id 0
         payload.CopyTo(output.AsSpan(1));
         lock (_lock)
@@ -86,6 +107,7 @@ public sealed class RawHidDevice : IDisposable
                     throw new TimeoutException($"HID read timed out (cmd 0x{payload[0]:X2}).");
                 if (input[1] == payload[0] || input[1] == 0xFF)
                     return input.AsSpan(1, PayloadSize).ToArray();
+                skipped++;
             }
             throw new IOException(L.T($"El teclado devolvió respuestas que no corresponden al comando 0x{payload[0]:X2} (¿otra aplicación lo está usando?).", $"The keyboard returned replies that do not match command 0x{payload[0]:X2} (is another application using it?)."));
         }

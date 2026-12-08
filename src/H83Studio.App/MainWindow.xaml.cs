@@ -9,6 +9,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using H83Studio.Core;
 using H83Studio.Core.Ajazz;
+using H83Studio.Core.Diagnostics;
 using H83Studio.Core.Lighting;
 using H83Studio.Core.Hid;
 using H83Studio.Core.Keycodes;
@@ -155,7 +156,13 @@ public partial class MainWindow : Window
         Ak992Light.ModeChanged += () => Ak992Colors.SetKeyboardState(Ak992Light.ShowsCustomColors, Ak992Light.CustomGroup,
             H83Studio.Core.Ajazz.Ak992Lighting.EffectName(Ak992Light.ShowsCustomColors ? Ak992Light.PreviousMode : Ak992Light.CurrentMode));
         InitAk992Status();
-        Closed += (_, _) => { _session?.Dispose(); _ak?.Dispose(); };
+        Closed += (_, _) =>
+        {
+            _session?.Dispose();
+            _ak?.Dispose();
+            ReleaseLock(ref _h83Lock);
+            ReleaseLock(ref _akLock);
+        };
     }
 
     // ───────────────────────── Connection ─────────────────────────
@@ -179,15 +186,22 @@ public partial class MainWindow : Window
         _devicesChanged = false;
 
         _connecting = true;
+        _busyElsewhere = null;
         try
         {
-            var session = await Task.Run(() => KeyboardSession.TryConnect(_def, _catalog));
+            // One KBStudio per keyboard: its lock is taken before the device is opened and kept while the session lives
+            // (released in the finally below when nothing was opened). A keyboard held by another window is skipped.
+            // The lock is only asked for once the keyboard is there, so two windows that are just searching never see
+            // each other's lock.
+            bool h83Present = await Task.Run(() => RawHidDevice.Find(_def.VendorId, _def.ProductId)) is not null;
+            var session = h83Present && TakeLock(SupportedKeyboard.H83Pro, ref _h83Lock) ? await Task.Run(() => KeyboardSession.TryConnect(_def, _catalog)) : null;
             _connectError = null;
             if (session is not null)
             {
                 DropAk992(null); // both connected: the H83 wins
                 _session = session;
                 PopulateFromSession();
+                HidTrace.Event("H83", TraceKind.Connect, L.T($"Conectado · VIA protocolo {session.ProtocolVersion}", $"Connected · VIA protocol {session.ProtocolVersion}"));
                 Message(L.T("Configuración leída del teclado.", "Settings read from the keyboard."));
                 return;
             }
@@ -197,7 +211,7 @@ public partial class MainWindow : Window
             {
                 if (_ak is not null) DropAk992(L.T($"{SupportedKeyboard.Ak992.Name} desconectado.", $"{SupportedKeyboard.Ak992.Name} disconnected."));
             }
-            else if (_ak is null)
+            else if (_ak is null && TakeLock(SupportedKeyboard.Ak992, ref _akLock))
             {
                 var (dev, info, factory, light, colors) = await Task.Run(() =>
                 {
@@ -213,6 +227,8 @@ public partial class MainWindow : Window
                 });
                 _ak = dev;
                 _akMacroBytes = Ak992Macros.MacroSpace(info.MacroBytes);
+                RememberAk992Info(info);
+                HidTrace.Event("AK992", TraceKind.Connect, L.T("Conectado", "Connected"));
                 Ak992Keys.Load(dev, factory, Ak992Store.LoadKeymap(Ak992Layout.SlotCount));
                 Ak992Tester.Reset();
                 Ak992Tester.Active = Ak992Tabs.SelectedItem == Ak992TesterTab;
@@ -227,13 +243,53 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             _connectError = ex.Message;
+            HidTrace.Exception(ex, "connect");
             Message(ex.Message);
         }
         finally
         {
+            if (_session is null) ReleaseLock(ref _h83Lock);
+            if (_ak is null) ReleaseLock(ref _akLock);
             _connecting = false;
+            ReportBusyElsewhere();
             UpdateShell();
         }
+    }
+
+    // ───────────────────────── One instance per keyboard ─────────────────────────
+
+    private KeyboardLock? _h83Lock, _akLock;
+    /// <summary>Keyboard found locked by another KBStudio window during the current connection pass.</summary>
+    private SupportedKeyboard? _busyElsewhere;
+    /// <summary>The same, as of the last finished pass (what the window shows; it only changes between passes).</summary>
+    private SupportedKeyboard? _busyShown;
+
+    /// <summary>Takes (or keeps) the lock of <paramref name="keyboard"/>. False when another KBStudio window holds it.</summary>
+    private bool TakeLock(SupportedKeyboard keyboard, ref KeyboardLock? held)
+    {
+        held ??= KeyboardLock.TryTake(keyboard);
+        if (held is null) _busyElsewhere ??= keyboard;
+        return held is not null;
+    }
+
+    private static void ReleaseLock(ref KeyboardLock? held)
+    {
+        held?.Dispose();
+        held = null;
+    }
+
+    /// <summary>
+    /// When a keyboard becomes locked by another window: say so once, and bring that window to the front if the user is
+    /// looking at this one (a window in the background must not jump the other one forward on its own).
+    /// </summary>
+    private void ReportBusyElsewhere()
+    {
+        if (_busyElsewhere == _busyShown) return;
+        _busyShown = _busyElsewhere;
+        if (_busyShown is not { } kb) return;
+        HidTrace.Event(kb.Model == KeyboardModel.H83Pro ? "H83" : "AK992", TraceKind.Info, L.T("Abierto en otra ventana de KBStudio: no se abre aquí", "Open in another KBStudio window: not opened here"));
+        Message(L.T($"{kb.Name} ya está abierto en otra ventana de KBStudio.", $"{kb.Name} is already open in another KBStudio window."));
+        if (IsActive) OtherInstance.BringToFront();
     }
 
     private bool _devicesChanged = true;
@@ -296,6 +352,8 @@ public partial class MainWindow : Window
         Ak992Colors.Unload();
         _ak.Dispose();
         _ak = null;
+        ReleaseLock(ref _akLock);
+        HidTrace.Event("AK992", TraceKind.Disconnect, reason ?? L.T("Cerrado", "Closed"));
         if (reason is not null) Message(reason);
     }
     private string? _connectError;
@@ -314,6 +372,8 @@ public partial class MainWindow : Window
     {
         _session?.Dispose();
         _session = null;
+        ReleaseLock(ref _h83Lock);
+        HidTrace.Event("H83", TraceKind.Disconnect, reason);
         _testerTimer.Stop();
         Message(reason);
         FirmwareView.Refresh();
@@ -339,14 +399,19 @@ public partial class MainWindow : Window
         if (firmware && Tabs.SelectedItem != FirmwareTab) Tabs.SelectedItem = FirmwareTab;
         Ak992Tabs.Visibility = ak992 ? Visibility.Visible : Visibility.Collapsed;
         NoKeyboardPanel.Visibility = none ? Visibility.Visible : Visibility.Collapsed;
-        NoKeyboardTitle.Text = _connectError is null ? L.T("Conecta un teclado compatible", "Connect a supported keyboard") : L.T("No se pudo leer el teclado", "Could not read the keyboard");
-        NoKeyboardText.Text = _connectError ?? L.T("Conéctalo con el cable USB. La app lo detecta sola en cuanto aparece.", "Plug it in with the USB cable. The app detects it automatically as soon as it appears.");
+        NoKeyboardTitle.Text = _busyShown is not null ? L.T("Este teclado ya está abierto en otra ventana de KBStudio", "This keyboard is already open in another KBStudio window")
+            : _connectError is null ? L.T("Conecta un teclado compatible", "Connect a supported keyboard") : L.T("No se pudo leer el teclado", "Could not read the keyboard");
+        NoKeyboardText.Text = _busyShown is { } busy
+            ? L.T($"{busy.Name}: ciérralo en la otra ventana (o cierra esa ventana) para usarlo aquí. Dos ventanas a la vez estropean las respuestas del teclado. Esta ventana lo abrirá sola cuando quede libre.",
+                  $"{busy.Name}: close it in the other window (or close that window) to use it here. Two windows at once corrupt the keyboard's replies. This window opens it by itself once it is free.")
+            : _connectError ?? L.T("Conéctalo con el cable USB. La app lo detecta sola en cuanto aparece.", "Plug it in with the USB cable. The app detects it automatically as soon as it appears.");
 
         var h83Name = SupportedKeyboard.H83Pro.Name;
         (StatusText.Text, StatusDot.Fill, Title) =
             h83 ? (L.T($"{h83Name} · VIA protocolo {_session!.ProtocolVersion}", $"{h83Name} · VIA protocol {_session!.ProtocolVersion}"), (Brush)FindResource("PressedBrush"), $"KBStudio · {h83Name}")
             : firmware ? (L.T($"{h83Name} · modo de carga", $"{h83Name} · bootloader mode"), Brushes.Orange, $"KBStudio · {h83Name}")
             : ak992 ? (L.T($"{SupportedKeyboard.Ak992.Name} · por cable", $"{SupportedKeyboard.Ak992.Name} · wired"), (Brush)FindResource("PressedBrush"), $"KBStudio · {SupportedKeyboard.Ak992.Name}")
+            : _busyShown is { } held ? (L.T($"{held.Name} · en otra ventana", $"{held.Name} · in another window"), Brushes.Gray, "KBStudio")
             : (L.T("Sin teclado", "No keyboard"), Brushes.Gray, "KBStudio");
         ReloadButton.Visibility = h83 ? Visibility.Visible : Visibility.Collapsed;
         ReloadButton.IsEnabled = h83 && !_connecting;

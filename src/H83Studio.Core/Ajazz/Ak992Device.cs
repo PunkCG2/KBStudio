@@ -1,9 +1,14 @@
+using H83Studio.Core.Diagnostics;
 using H83Studio.Core.Hid;
 
 namespace H83Studio.Core.Ajazz;
 
 /// <summary>Information block (command 0x03) of the AK992.</summary>
-public sealed record Ak992Info(int KeySlots, int MacroBytes, byte[] Raw);
+public sealed record Ak992Info(int KeySlots, int MacroBytes, byte[] Raw)
+{
+    /// <summary>Byte 5 = key slots, byte 6 = macro space in 128-byte units.</summary>
+    public static Ak992Info Parse(byte[] raw) => new(raw[5], raw[6] * 128, raw);
+}
 
 /// <summary>
 /// Talks to the AK992 configuration interface (MI_01, usage page 0xFF1C). Only the commands in
@@ -20,24 +25,39 @@ public sealed class Ak992Device : IDisposable
 
     public void Dispose() => _channel.Dispose();
 
-    /// <summary>Sends one packet and returns the reply's data bytes (from byte 8).</summary>
+    /// <summary>Info block as last read by <see cref="ReadInfo"/> (for the diagnostics report).</summary>
+    public Ak992Info? Info { get; private set; }
+
+    /// <summary>Sends one packet and returns the reply's data bytes (from byte 8). Every command goes through here, so this is where it is traced.</summary>
     public byte[] Transact(byte command, int offset = 0, ReadOnlySpan<byte> data = default, int length = -1)
     {
         var packet = Ak992Protocol.BuildPacket(command, offset, data, length);
-        lock (_lock)
+        long start = System.Diagnostics.Stopwatch.GetTimestamp();
+        int skipped = 0;
+        byte[]? last = null;
+        try
         {
-            _channel.Write(packet);
-            // Other reports (e.g. from another program talking to the keyboard) may arrive: skip what does not echo.
-            for (int attempt = 0; attempt < 4; attempt++)
+            lock (_lock)
             {
-                var reply = _channel.Read();
-                if (!Ak992Protocol.IsReplyTo(reply, command)) continue;
-                if (Ak992Protocol.IsError(reply))
-                    throw new IOException(L.T($"El AK992 rechazó el comando 0x{command:X2} (offset {offset}).", $"The AK992 rejected command 0x{command:X2} (offset {offset})."));
-                return reply[8..];
+                _channel.Write(packet);
+                // Other reports (e.g. from another program talking to the keyboard) may arrive: skip what does not echo.
+                for (int attempt = 0; attempt < 4; attempt++)
+                {
+                    var reply = last = _channel.Read();
+                    if (!Ak992Protocol.IsReplyTo(reply, command)) { skipped++; continue; }
+                    if (Ak992Protocol.IsError(reply))
+                        throw new IOException(L.T($"El AK992 rechazó el comando 0x{command:X2} (offset {offset}).", $"The AK992 rejected command 0x{command:X2} (offset {offset})."));
+                    HidTrace.Ak992(command, offset, packet[4], packet, reply, skipped, start, null);
+                    return reply[8..];
+                }
             }
+            throw new IOException(L.T($"El AK992 no respondió al comando 0x{command:X2}.", $"The AK992 did not respond to command 0x{command:X2}."));
         }
-        throw new IOException(L.T($"El AK992 no respondió al comando 0x{command:X2}.", $"The AK992 did not respond to command 0x{command:X2}."));
+        catch (Exception ex)
+        {
+            HidTrace.Ak992(command, offset, packet[4], packet, last, skipped, start, ex);
+            throw;
+        }
     }
 
     /// <summary>Reads <paramref name="total"/> bytes of a block in 56-byte pieces.</summary>
@@ -85,7 +105,7 @@ public sealed class Ak992Device : IDisposable
     public Ak992Info ReadInfo()
     {
         var d = Transact(Ak992Protocol.CmdInfo, length: 0x22)[..0x22];
-        return new Ak992Info(d[5], d[6] * 128, d);
+        return Info = Ak992Info.Parse(d);
     }
 
     /// <summary>

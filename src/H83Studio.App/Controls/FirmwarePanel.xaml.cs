@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using H83Studio.Core;
+using H83Studio.Core.Diagnostics;
 using H83Studio.Core.Firmware;
 using H83Studio.Core.Hid;
 using Microsoft.Win32;
@@ -193,6 +194,7 @@ public partial class FirmwarePanel : UserControl
     /// <summary>Appends to the on-screen log from any thread. Never throws (it runs inside retry loops).</summary>
     private void Log(string line)
     {
+        HidTrace.Event("H83", TraceKind.Flash, line); // the firmware panel's own log goes to the diagnostics log too
         try
         {
             Dispatcher.Invoke(() =>
@@ -269,9 +271,15 @@ public partial class FirmwarePanel : UserControl
                     ? L.T($"{p.Stage}: {FirmwareImage.FormatSize(p.Done)} de {FirmwareImage.FormatSize(p.Total)}", $"{p.Stage}: {FirmwareImage.FormatSize(p.Done)} of {FirmwareImage.FormatSize(p.Total)}")
                     : L.T($"{p.Stage}: página {p.Done} de {p.Total}", $"{p.Stage}: page {p.Done} of {p.Total}");
             });
-            try { await work(progress); }
+            HidTrace.Event("H83", TraceKind.Flash, L.T($"Inicio: {what}", $"Start: {what}"));
+            try
+            {
+                await work(progress);
+                HidTrace.Event("H83", TraceKind.Flash, L.T($"Fin: {what}", $"End: {what}"));
+            }
             catch (Exception ex)
             {
+                HidTrace.Event("H83", TraceKind.Flash, L.T($"Fin con error: {what}", $"Ended with an error: {what}"));
                 App.Log(ex);
                 Log($"ERROR: {ex.Message}");
                 ProgressText.Text = $"Error: {ex.Message}";

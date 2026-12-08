@@ -1,0 +1,23 @@
+<Window x:Class="H83Studio.App.TraceWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:H83Studio.App"
+        Title="{l:Tr 'KBStudio · Traza HID', 'KBStudio · HID trace'}" Width="980" Height="560" MinWidth="560" MinHeight="300"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="True">
+    <DockPanel Margin="12">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+            <ToggleButton x:Name="PauseButton" Content="{l:Tr 'Pausa', 'Pause'}" Click="Pause_Click" MinWidth="80"
+                          ToolTip="{l:Tr 'Congela la lista; lo que llegue mientras tanto se añade al reanudar', 'Freezes the list; whatever arrives meanwhile is added on resume'}" />
+            <Button Content="{l:Tr 'Borrar', 'Clear'}" Click="Clear_Click" MinWidth="80" Margin="6,0,0,0" />
+            <Button Content="{l:Tr 'Copiar', 'Copy'}" Click="Copy_Click" MinWidth="80" Margin="6,0,0,0"
+                    ToolTip="{l:Tr 'Copia las líneas seleccionadas, o todas si no hay ninguna seleccionada', 'Copies the selected lines, or all of them when none is selected'}" />
+            <CheckBox x:Name="AutoScrollBox" Content="{l:Tr 'Desplazar al final', 'Scroll to the end'}" IsChecked="True" Margin="14,0,0,0" VerticalAlignment="Center" />
+            <TextBlock x:Name="CountText" Margin="14,0,0,0" VerticalAlignment="Center" Opacity="0.75" />
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Bottom" x:Name="DetailedNote" TextWrapping="Wrap" Opacity="0.75" Margin="0,8,0,0" />
+        <ListBox x:Name="Lines" FontFamily="Consolas" FontSize="12" SelectionMode="Extended"
+                 VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                 ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                 Background="{DynamicResource PanelDeepBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" />
+    </DockPanel>
+</Window>

@@ -296,7 +296,7 @@
             <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="Gray" Margin="0,0,8,0" VerticalAlignment="Center" />
             <TextBlock x:Name="StatusText" Text="{l:Tr 'Buscando teclado…', 'Looking for a keyboard…'}" VerticalAlignment="Center" Margin="0,0,10,0" Opacity="0.85" />
             <Button x:Name="SettingsButton" Click="Settings_Click" Padding="8,4" Margin="0,0,6,0"
-                    ToolTip="{l:Tr 'Idioma y tema', 'Language and theme'}" AutomationProperties.Name="{l:Tr Ajustes, Settings}">
+                    ToolTip="{l:Tr 'Idioma, tema y diagnóstico', 'Language, theme and diagnostics'}" AutomationProperties.Name="{l:Tr Ajustes, Settings}">
                 <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" />
             </Button>
             <Button x:Name="ReloadButton" Click="Reload_Click" IsEnabled="False" Padding="8,4"
