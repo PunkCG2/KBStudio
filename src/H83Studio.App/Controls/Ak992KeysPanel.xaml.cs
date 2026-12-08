@@ -22,6 +22,8 @@ public partial class Ak992KeysPanel : UserControl
 
     /// <summary>What the keyboard has now: the app's copy of what it last wrote, or factory (null when not connected).</summary>
     public Ak992Keymap? Current => _device is null ? null : _current;
+    /// <summary>Factory keymap of the connected keyboard (command 0x07), or null when none is loaded.</summary>
+    public Ak992Keymap? Factory => _device is null ? null : _factory;
     private int? _selected;
     private bool _busy;
 

@@ -12,6 +12,7 @@ using H83Studio.Core.Lighting;
 using H83Studio.Core.Hid;
 using H83Studio.Core.Keycodes;
 using H83Studio.Core.Layout;
+using H83Studio.Core.Via;
 using Microsoft.Win32;
 
 namespace H83Studio.App;
@@ -78,8 +79,11 @@ public partial class MainWindow
                     L.T("Respaldo importado", "Imported backup"), MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
                 return;
         }
-        var answer = MessageBox.Show(this,
-            L.T($"Se reemplazarán las capas, la perilla, las macros y la iluminación del teclado con «{name}».\n\n", $"The layers, knob, macros and lighting of the keyboard will be replaced with “{name}”.\n\n") +
+        // A VIA file has no lighting: say so instead of promising it.
+        var what = backup.Lighting is null && backup.PerKeyColors is null
+            ? L.T($"Se reemplazarán las capas, la perilla y las macros del teclado con «{name}». La iluminación no cambia (el respaldo no la incluye).\n\n", $"The layers, knob and macros of the keyboard will be replaced with “{name}”. The lighting does not change (the backup does not include it).\n\n")
+            : L.T($"Se reemplazarán las capas, la perilla, las macros y la iluminación del teclado con «{name}».\n\n", $"The layers, knob, macros and lighting of the keyboard will be replaced with “{name}”.\n\n");
+        var answer = MessageBox.Show(this, what +
             L.T("Antes se guardará un respaldo automático de la configuración actual. ¿Continuar?", "An automatic backup of the current settings will be saved first. Continue?"),
             L.T("Restaurar respaldo", "Restore backup"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (answer != MessageBoxResult.Yes) return;
@@ -109,11 +113,36 @@ public partial class MainWindow
     private void ExportBackup_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.Tag is not BackupInfo info) return;
-        var safeName = AppFiles.SafeFileName(info.Name);
-        var dlg = new SaveFileDialog { Filter = L.T("Respaldo H83 (*.json)|*.json", "H83 backup (*.json)|*.json"), FileName = $"{safeName}.json" };
+        var backup = BackupStore.TryRead(info.Path);
+        if (backup is null) { Message(L.T("No se pudo leer el respaldo.", "Could not read the backup.")); return; }
+        ExportH83(backup, info.Name);
+    }
+
+    /// <summary>Exports the keyboard as it is now, without adding a backup to the list.</summary>
+    private void ExportCurrent_Click(object sender, RoutedEventArgs e)
+    {
+        if (_session is null) return;
+        var b = NewBackup();
+        b.CreatedAt = DateTime.Now;
+        b.Name = $"{SupportedKeyboard.H83Pro.Name} {b.CreatedAt:yyyy-MM-dd HH.mm}";
+        ExportH83(b, b.Name);
+    }
+
+    /// <summary>Saves a backup as a .kbs file, or as VIA's layout file (layers, knob and macros only).</summary>
+    private void ExportH83(KeyboardBackup backup, string name)
+    {
+        var dlg = new SaveFileDialog
+        {
+            Filter = L.T("Respaldo de KBStudio (*.kbs)|*.kbs|Archivo de VIA (*.json)|*.json", "KBStudio backup (*.kbs)|*.kbs|VIA file (*.json)|*.json"),
+            FileName = $"{AppFiles.SafeFileName(name)}{KbsFile.Extension}",
+        };
         if (dlg.ShowDialog(this) != true) return;
-        File.Copy(info.Path, dlg.FileName, overwrite: true);
-        Message(L.T($"Copia guardada en {dlg.FileName}", $"Copy saved to {dlg.FileName}"));
+        bool via = dlg.FilterIndex == 2;
+        try { DurableFile.WriteAllText(dlg.FileName, via ? ViaLayoutFile.Write(backup, _def) : KbsFile.Write(backup)); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Message(ex.Message); return; }
+        Message(via
+            ? L.T($"Archivo de VIA guardado en {dlg.FileName} (capas, perilla y macros; VIA no guarda la iluminación ni los colores por tecla).", $"VIA file saved to {dlg.FileName} (layers, knob and macros; VIA does not keep the lighting or the per-key colors).")
+            : L.T($"Copia guardada en {dlg.FileName}", $"Copy saved to {dlg.FileName}"));
     }
 
     private void DeleteBackup_Click(object sender, RoutedEventArgs e)
@@ -129,10 +158,27 @@ public partial class MainWindow
 
     private void Import_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFileDialog { Filter = L.T("Respaldo H83 (*.json)|*.json", "H83 backup (*.json)|*.json") };
+        var dlg = new OpenFileDialog
+        {
+            Filter = L.T("Respaldos (*.kbs, *.json de KBStudio o de VIA)|*.kbs;*.json|Todos los archivos (*.*)|*.*", "Backups (*.kbs, KBStudio or VIA *.json)|*.kbs;*.json|All files (*.*)|*.*"),
+        };
         if (dlg.ShowDialog(this) != true) return;
-        var backup = BackupStore.TryRead(dlg.FileName);
-        if (backup is null) { Message(L.T("El archivo no es un respaldo válido.", "The file is not a valid backup.")); return; }
+        KeyboardBackup backup;
+        try
+        {
+            if (new FileInfo(dlg.FileName).Length > KbsFile.MaxBytes) throw new FormatException(L.T("El archivo es demasiado grande para ser un respaldo.", "The file is too large to be a backup."));
+            var text = File.ReadAllText(dlg.FileName);
+            // A .kbs of any keyboard (another model is refused with its name), VIA's layout file, or an older KBStudio .json.
+            if (KbsFile.LooksLikeKbs(text)) backup = KbsFile.ReadH83(text);
+            else if (ViaLayoutFile.LooksLikeVia(text)) backup = ViaLayoutFile.Read(text, _def, _catalog);
+            else backup = BackupStore.TryRead(dlg.FileName) ?? throw new FormatException(L.T("El archivo no es un respaldo válido.", "The file is not a valid backup."));
+        }
+        catch (Exception ex) when (ex is FormatException or IOException or UnauthorizedAccessException)
+        {
+            Message(ex.Message);
+            MessageBox.Show(this, ex.Message, L.T("Importar respaldo", "Import backup"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
         backup.Imported = true;
         backup.Name ??= Path.GetFileNameWithoutExtension(dlg.FileName);
         backup.CreatedAt ??= File.GetLastWriteTime(dlg.FileName);

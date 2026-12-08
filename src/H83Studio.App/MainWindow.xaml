@@ -190,7 +190,9 @@
                                    Text="{l:Tr 'Un respaldo guarda todas las capas, la perilla, las macros y la iluminación. Restaurar reemplaza la configuración actual; antes de hacerlo se crea un respaldo automático por si quieres volver.', 'A backup saves every layer, the knob, the macros and the lighting. Restoring replaces the current configuration; an automatic backup is made first in case you want to go back.'}" />
                         <DockPanel Margin="0,0,0,12">
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                <Button Content="{l:Tr 'Importar archivo…', 'Import file…'}" Click="Import_Click" ToolTip="{l:Tr 'Añade a la lista un respaldo .json de otro lugar', 'Adds a .json backup from elsewhere to the list'}" />
+                                <Button Content="{l:Tr 'Exportar estado actual…', 'Export current state…'}" Click="ExportCurrent_Click" Margin="0,0,6,0"
+                                        ToolTip="{l:Tr 'Guarda la configuración actual del teclado en un archivo .kbs o de VIA, sin añadirla a la lista', 'Saves the current keyboard settings to a .kbs or VIA file, without adding it to the list'}" />
+                                <Button Content="{l:Tr 'Importar archivo…', 'Import file…'}" Click="Import_Click" ToolTip="{l:Tr 'Añade a la lista un respaldo .kbs, un archivo de VIA (.json) o un respaldo .json antiguo', 'Adds a .kbs backup, a VIA file (.json) or an older .json backup to the list'}" />
                                 <Button Margin="6,0,0,0" Click="OpenBackupFolder_Click" ToolTip="{l:Tr 'Abrir la carpeta de respaldos', 'Open the backups folder'}" Padding="8,4">
                                     <TextBlock Text="&#xE838;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" />
                                 </Button>
@@ -283,6 +285,9 @@
             </TabItem>
             <TabItem Header="{l:Tr 'Prueba de teclas', 'Key tester'}" x:Name="Ak992TesterTab">
                 <c:Ak992TesterPanel x:Name="Ak992Tester" />
+            </TabItem>
+            <TabItem Header="{l:Tr 'Respaldo', 'Backup'}" x:Name="Ak992BackupTab">
+                <c:Ak992BackupPanel x:Name="Ak992BackupView" />
             </TabItem>
         </TabControl>
 

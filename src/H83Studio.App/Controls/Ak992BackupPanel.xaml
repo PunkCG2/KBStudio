@@ -1,0 +1,58 @@
+<UserControl x:Class="H83Studio.App.Controls.Ak992BackupPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:H83Studio.App">
+    <DockPanel Margin="16,12">
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock TextWrapping="Wrap" Opacity="0.8" Margin="0,0,0,12" MaxWidth="760" HorizontalAlignment="Left"
+                       Text="{l:Tr 'Un respaldo guarda las teclas y las macros que la app escribió, la iluminación y los tres grupos de colores por tecla. Restaurar reemplaza la configuración actual; antes de hacerlo se crea un respaldo automático por si quieres volver.', 'A backup saves the keys and macros the app wrote, the lighting and the three per-key color groups. Restoring replaces the current configuration; an automatic backup is made first in case you want to go back.'}" />
+            <DockPanel Margin="0,0,0,12">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="{l:Tr 'Exportar estado actual…', 'Export current state…'}" Click="ExportCurrent_Click" Margin="0,0,6,0"
+                            ToolTip="{l:Tr 'Guarda la configuración actual del teclado en un archivo .kbs, sin añadirla a la lista', 'Saves the current keyboard settings to a .kbs file, without adding it to the list'}" />
+                    <Button Content="{l:Tr 'Importar archivo…', 'Import file…'}" Click="Import_Click"
+                            ToolTip="{l:Tr 'Añade a la lista un respaldo .kbs del AK992', 'Adds an AK992 .kbs backup to the list'}" />
+                    <Button Margin="6,0,0,0" Click="OpenFolder_Click" ToolTip="{l:Tr 'Abrir la carpeta de respaldos', 'Open the backups folder'}" Padding="8,4">
+                        <TextBlock Text="&#xE838;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" />
+                    </Button>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{l:Tr 'Nombre (opcional):', 'Name (optional):'}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBox x:Name="NameBox" Width="300" KeyDown="NameBox_KeyDown"
+                             ToolTip="{l:Tr 'Nombre opcional, ej: Antes de cambiar las macros', 'Optional name, e.g. Before changing the macros'}" />
+                    <Button Content="{l:Tr 'Crear respaldo', 'Create backup'}" Margin="6,0,0,0" Click="Create_Click" />
+                </StackPanel>
+            </DockPanel>
+        </StackPanel>
+        <Grid>
+            <TextBlock x:Name="EmptyText" Text="{l:Tr 'Aún no hay respaldos. Escribe un nombre (opcional) y pulsa «Crear respaldo».', 'No backups yet. Type a name (optional) and press “Create backup”.'}"
+                       Opacity="0.6" Margin="4,8" />
+            <ListBox x:Name="BackupList" HorizontalContentAlignment="Stretch" Background="Transparent" BorderThickness="0">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel Margin="4,6">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="{l:Tr 'Restaurar', 'Restore'}" Tag="{Binding}" Click="Restore_Click" />
+                                <Button Margin="6,0,0,0" Tag="{Binding}" Click="Rename_Click" ToolTip="{l:Tr 'Renombrar', 'Rename'}" Padding="8,4">
+                                    <TextBlock Text="&#xE8AC;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                                </Button>
+                                <Button Margin="6,0,0,0" Tag="{Binding}" Click="Export_Click" ToolTip="{l:Tr 'Guardar una copia como archivo .kbs…', 'Save a copy as a .kbs file…'}" Padding="8,4">
+                                    <TextBlock Text="&#xE74E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                                </Button>
+                                <Button Margin="6,0,0,0" Tag="{Binding}" Click="Delete_Click" ToolTip="{l:Tr 'Eliminar', 'Delete'}" Padding="8,4">
+                                    <TextBlock Text="&#xE74D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                                </Button>
+                            </StackPanel>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Opacity="0.7">
+                                    <Run Text="{Binding When, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding Summary, Mode=OneWay}" />
+                                </TextBlock>
+                            </StackPanel>
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+    </DockPanel>
+</UserControl>

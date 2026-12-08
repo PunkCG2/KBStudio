@@ -151,6 +151,7 @@ public partial class MainWindow : Window
         Ak992MacroEditor.MacroRenamed += (_, _) => Ak992Keys.RefreshMacroNames();
         InitAk992MacroOptions();
         Ak992Colors.RestoreRequested += () => Ak992Light.RestorePreviousEffect();
+        SetUpAk992Backup();
         Ak992Light.ModeChanged += () => Ak992Colors.SetKeyboardState(Ak992Light.ShowsCustomColors, Ak992Light.CustomGroup,
             H83Studio.Core.Ajazz.Ak992Lighting.EffectName(Ak992Light.ShowsCustomColors ? Ak992Light.PreviousMode : Ak992Light.CurrentMode));
         InitAk992Status();
