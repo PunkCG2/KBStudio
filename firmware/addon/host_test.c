@@ -219,8 +219,8 @@ int main(void) {
     CHECK(leds[0][0] == 255 && leds[0][1] == 0 && leds[0][2] == 0, "by type: QK_CLEAR_EEPROM red");
     CHECK(leds[1][0] == 255 && leds[1][1] == 255 && leds[1][2] == 255, "by type: basic key (0xA1) white");
     CHECK(leds[5][0] < 10 && leds[5][1] == 255 && leds[5][2] == 0, "by type: media key (0xA5) green");
-    CHECK(leds[31][0] == 114 && leds[31][1] == 0 && leds[31][2] == 255, "by type: RGB_VAI violet even with per-key on");
-    CHECK(leds[32][0] == 0 && leds[32][1] == 255 && leds[32][2] > 240, "by type: MO(1) cyan");
+    CHECK(leds[31][0] == 0 && leds[31][1] == 255 && leds[31][2] > 240, "by type: RGB_VAI cyan even with per-key on");
+    CHECK(leds[32][0] == 114 && leds[32][1] == 0 && leds[32][2] == 255, "by type: MO(1) violet");
     CHECK(leds[33][0] == 0 && leds[33][2] == 255 && leds[33][1] < 100, "by type: factory BT1 blue");
     CHECK(leds[34][0] > 240 && leds[34][1] == 0 && leds[34][2] == 255, "by type: macro magenta");
     CHECK(leds[35][0] == 255 && leds[35][1] > 100 && leds[35][1] < 150 && leds[35][2] == 0, "by type: LSFT(KC_A) orange");

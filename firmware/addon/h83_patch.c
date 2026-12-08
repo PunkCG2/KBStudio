@@ -227,9 +227,9 @@ static void key_type_hs(uint16_t kc, uint8_t *h, uint8_t *s) {
     if (kc >= 0x00A5 && kc <= 0x00C2) *h = 85;                       // media and system (volume, play, screen brightness): green
     else if (kc >= 0x00CD && kc <= 0x00DF) *h = 43;                  // mouse keys: yellow
     else if ((kc >= 0x0100 && kc <= 0x3FFF) || (kc >= 0x52A0 && kc <= 0x52BF)) *h = 21; // shortcuts with mods, MT, OSM: orange
-    else if (kc >= 0x4000 && kc <= 0x52DF) *h = 128;                 // layer keys (LT, LM, TO, MO, DF, TG, OSL, TT): cyan
+    else if (kc >= 0x4000 && kc <= 0x52DF) *h = 191;                 // layer keys (LT, LM, TO, MO, DF, TG, OSL, TT): violet
     else if (kc >= 0x7700 && kc <= 0x777F) *h = 213;                 // macros: magenta
-    else if (kc >= 0x7800 && kc <= 0x78FF) *h = 191;                 // lighting: violet
+    else if (kc >= 0x7800 && kc <= 0x78FF) *h = 128;                 // lighting: cyan
     else if (kc >= 0x7E00 && kc <= 0x7EFF) *h = 160;                 // factory keys (Bluetooth, 2.4G, battery): blue
     else if (kc >= 0x7C00 && kc <= 0x7C03) *h = 0;                   // bootloader, reboot, debug, clear EEPROM: red
     else { *h = 0; *s = 0; }                                         // everything else (letters, F keys, navigation): white
