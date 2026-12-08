@@ -27,6 +27,9 @@ public static class Theme
         ["SheenBrush"] = (0x22FFFFFF, 0x14000000),
         ["PressedBrush"] = (0xFF43A047, 0xFF43A047),
         ["TestedBrush"] = (0xFF1B5E20, 0xFFA5D6A7),
+        // Key tester: keys still to press, and the ring / warning text for chatter
+        ["UntestedBrush"] = (0xFF4E4330, 0xFFFFF1CC),
+        ["ChatterBrush"] = (0xFFFF7043, 0xFFD84315),
         // AK992 keys that differ from factory
         ["ChangedBrush"] = (0x553D8BFF, 0x553D8BFF),
         // Panels and borders

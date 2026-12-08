@@ -1,0 +1,22 @@
+<UserControl x:Class="H83Studio.App.Controls.TesterStats"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:H83Studio.App">
+    <!-- Rollover and chatter for the key testers (the counters live in Core's KeyTestSession). -->
+    <StackPanel>
+        <TextBlock Text="{l:Tr 'Teclas a la vez', 'Keys at once'}" FontWeight="SemiBold" Margin="0,12,0,2" />
+        <TextBlock x:Name="RolloverText" />
+        <TextBlock x:Name="RolloverHint" Opacity="0.7" FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0" />
+
+        <TextBlock Text="{l:Tr 'Rebotes', 'Chatter'}" FontWeight="SemiBold" Margin="0,12,0,2" />
+        <DockPanel>
+            <TextBlock x:Name="ThresholdText" DockPanel.Dock="Right" Width="48" TextAlignment="Right" VerticalAlignment="Center" />
+            <TextBlock Text="{l:Tr 'Avisar si vuelve en menos de', 'Warn if it comes back within'}" VerticalAlignment="Center" Margin="0,0,8,0" />
+        </DockPanel>
+        <Slider x:Name="ThresholdSlider" Minimum="5" Maximum="100" Value="30" TickFrequency="5" IsSnapToTickEnabled="True"
+                Focusable="False" Margin="0,4,0,0" ValueChanged="ThresholdSlider_ValueChanged"
+                ToolTip="{l:Tr 'Una pulsación que llega antes de este tiempo tras soltar la misma tecla cuenta como rebote', 'A press that comes sooner than this after the same key was released counts as chatter'}" />
+        <TextBlock x:Name="ChatterText" TextWrapping="Wrap" Margin="0,4,0,0" />
+        <TextBlock x:Name="TimingNote" Opacity="0.7" FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0" />
+    </StackPanel>
+</UserControl>

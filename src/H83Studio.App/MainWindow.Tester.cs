@@ -2,7 +2,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using H83Studio.Core;
+using H83Studio.App.Controls;
 using H83Studio.Core.Layout;
+using H83Studio.Core.Tester;
 
 namespace H83Studio.App;
 
@@ -16,7 +18,17 @@ public partial class MainWindow
     {
         if (e.Source != Tabs) return;
         if (Tabs.SelectedItem == TesterTab && _session is not null) _testerTimer.Start();
-        else _testerTimer.Stop();
+        else StopTesterPolling();
+    }
+
+    /// <summary>Stops reading the matrix. Keys held now are let go without a time (their releases will not be seen).</summary>
+    private void StopTesterPolling()
+    {
+        _testerTimer.Stop();
+        var held = _def.Keys.Where(k => _testRun.IsHeld((k.Row, k.Col))).ToList();
+        _testRun.ReleaseAll();
+        foreach (var k in held) PaintTesterKey((k.Row, k.Col));
+        UpdateTesterProgress();
     }
 
     /// <summary>The AK992 tester listens to the keyboard only while its tab is open.</summary>
@@ -26,11 +38,20 @@ public partial class MainWindow
         Ak992Tester.Active = Ak992Tabs.SelectedItem == Ak992TesterTab && _ak is not null;
     }
 
-    private readonly Dictionary<(int, int), int> _testerShown = []; // 0 = untouched, 1 = tested, 2 = pressed
+    // Coverage, chatter and rollover of the H83 tester (the matrix positions of every key count).
+    private readonly KeyTestSession<(int Row, int Col)> _testRun = new(KeyboardDefinition.H83Pro.Keys.Select(k => (k.Row, k.Col)));
 
     private void BuildTesterLegend()
     {
         BuildLegend(TesterLegend);
+        TesterStatsView.RolloverNote = L.T(
+            "En el H83 cuenta las teclas que ve la matriz del teclado, no lo que llega a Windows: comprueba la matriz, no el límite 6KRO/NKRO del USB.",
+            "On the H83 this counts the keys the keyboard matrix sees, not what reaches Windows: it checks the matrix, not the USB 6KRO/NKRO limit.");
+        TesterStatsView.ChatterNote = L.T(
+            "La app lee la matriz del H83 cada 40 ms aprox., así que solo ve rebotes más lentos que eso: para verlos, sube el umbral por encima de 40 ms. El firmware ya filtra los rebotes rápidos.",
+            "The app reads the H83 matrix about every 40 ms, so it only sees chatter slower than that: to see it, raise the threshold above 40 ms. The firmware already filters fast chatter.");
+        TesterStatsView.ThresholdChanged += ms => _testRun.ChatterThresholdMs = ms;
+        foreach (var k in _def.Keys) PaintTesterKey((k.Row, k.Col));
         UpdateTesterProgress();
     }
 
@@ -38,11 +59,12 @@ public partial class MainWindow
     public static void BuildLegend(ItemsControl legend)
     {
         legend.Items.Clear();
-        foreach (var (brush, title, text) in new[]
+        foreach (var (brush, ring, title, text) in new[]
                  {
-                     ("CapBrush", L.T("Sin probar", "Not tested"), L.T("Aún no la has pulsado.", "Not pressed yet.")),
-                     ("PressedBrush", L.T("Pulsada ahora", "Pressed now"), L.T("El teclado la está enviando en este momento.", "The keyboard is sending it right now.")),
-                     ("TestedBrush", L.T("Ya probada", "Tested"), L.T("Funcionó al menos una vez.", "It worked at least once.")),
+                     ("UntestedBrush", "CapSkirtBrush", L.T("Falta probar", "Not tested yet"), L.T("Aún no la has pulsado desde que abriste la prueba o la reiniciaste.", "Not pressed since the tester was opened or started over.")),
+                     ("PressedBrush", "CapSkirtBrush", L.T("Pulsada ahora", "Pressed now"), L.T("El teclado la está enviando en este momento.", "The keyboard is sending it right now.")),
+                     ("TestedBrush", "CapSkirtBrush", L.T("Ya probada", "Tested"), L.T("Funcionó al menos una vez.", "It worked at least once.")),
+                     ("TestedBrush", "ChatterBrush", L.T("Con rebotes", "Chattering"), L.T("Se pulsó sola otra vez justo después de soltarla. Pasa el ratón por encima para ver cuántas veces.", "It registered again right after it was released. Hover over it to see how many times.")),
                  })
         {
             var cap = new Border
@@ -51,7 +73,7 @@ public partial class MainWindow
                 Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center,
             };
             cap.SetResourceReference(Border.BackgroundProperty, brush);
-            cap.SetResourceReference(Border.BorderBrushProperty, "CapSkirtBrush");
+            cap.SetResourceReference(Border.BorderBrushProperty, ring);
             var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             texts.Children.Add(new TextBlock { Text = title, FontWeight = FontWeights.SemiBold });
             texts.Children.Add(new TextBlock { Text = text, Opacity = 0.75, TextWrapping = TextWrapping.Wrap });
@@ -65,30 +87,62 @@ public partial class MainWindow
 
     private void UpdateTesterProgress()
     {
-        int total = _def.Keys.Count, done = _tested.Count;
-        TesterProgressText.Text = L.T($"Probadas: {done} de {total}", $"Tested: {done} of {total}");
+        int total = _testRun.TestableCount, done = _testRun.TestedCount;
+        TesterProgressText.Text = L.T($"Probadas {done} de {total}", $"Tested {done} of {total}");
         TesterProgress.Value = total == 0 ? 0 : (double)done / total;
+        TesterStatsView.Show(_testRun, TesterKeyName);
         TesterLogEmpty.Visibility = TesterLog.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>A key's look in the tester drawing: pressed, tested or still to test, plus the chatter ring.</summary>
+    private void PaintTesterKey((int Row, int Col) p)
+    {
+        TesterKeyboard.HighlightKeyResource(p.Row, p.Col,
+            _testRun.IsHeld(p) ? "PressedBrush" : _testRun.IsTested(p) ? "TestedBrush" : "UntestedBrush");
+        TesterStats.MarkChatter(TesterKeyboard.KeyButton(p.Row, p.Col), _testRun.ChatterCount(p), $"{p.Row},{p.Col}");
+    }
+
+    /// <summary>A key's name for the chatter messages: what it does in the base layer, and its matrix position.</summary>
+    private string TesterKeyName((int Row, int Col) p)
+    {
+        string label = _session is { } s && (_mode?.BaseLayer ?? 0) is var layer && layer < s.LayerCount
+            ? Label(s.Keymap[layer, p.Row, p.Col]).Replace('\n', ' ').Trim()
+            : "";
+        return label.Length > 0 ? $"{label} ({p.Row},{p.Col})" : $"{L.T("matriz", "matrix")} {p.Row},{p.Col}";
     }
 
     private void PollTester()
     {
         if (_connecting) return;
         bool[,]? state = null;
-        if (!Device(s => state = s.ReadPressedKeys())) { _testerTimer.Stop(); return; }
-        bool progress = false;
+        if (!Device(s => state = s.ReadPressedKeys())) { StopTesterPolling(); return; }
+        // Stopwatch time when the read came back: the matrix is only seen once per poll (about 40 ms).
+        double now = TesterStats.NowMs;
+        bool changed = false;
         foreach (var k in _def.Keys)
         {
             var pos = (k.Row, k.Col);
             bool down = state![k.Row, k.Col];
-            if (down) progress |= _tested.Add(pos);
-            int look = down ? 2 : _tested.Contains(pos) ? 1 : 0;
-            if (_testerShown.TryGetValue(pos, out var shown) && shown == look) continue; // only touch keys that changed
-            _testerShown[pos] = look;
-            TesterKeyboard.HighlightKeyResource(k.Row, k.Col, look == 2 ? "PressedBrush" : look == 1 ? "TestedBrush" : null);
-            if (look == 2) LogPress(k);
+            if (down == _testRun.IsHeld(pos)) continue; // only touch keys that changed
+            changed = true;
+            if (!down)
+            {
+                _testRun.Release(pos, now);
+                PaintTesterKey(pos);
+                continue;
+            }
+            var press = _testRun.Press(pos, now);
+            PaintTesterKey(pos);
+            LogPress(k);
+            if (press.Chatter) AddTesterLog(TesterStats.ChatterLogEntry(TesterKeyName(pos), press, _testRun.ChatterThresholdMs));
         }
-        if (progress) UpdateTesterProgress();
+        if (changed) UpdateTesterProgress();
+    }
+
+    private void AddTesterLog(ListBoxItem item)
+    {
+        TesterLog.Items.Insert(0, item);
+        while (TesterLog.Items.Count > TesterLogLimit) TesterLog.Items.RemoveAt(TesterLog.Items.Count - 1);
     }
 
     /// <summary>Adds a key press to the log: which key, the layer in effect and what the key does there.</summary>
@@ -133,16 +187,13 @@ public partial class MainWindow
         var entry = new StackPanel();
         entry.Children.Add(line);
         entry.Children.Add(detail);
-        TesterLog.Items.Insert(0, new ListBoxItem { Content = entry, Focusable = false, Padding = new Thickness(4, 3, 4, 3) });
-        while (TesterLog.Items.Count > TesterLogLimit) TesterLog.Items.RemoveAt(TesterLog.Items.Count - 1);
-        UpdateTesterProgress();
+        AddTesterLog(new ListBoxItem { Content = entry, Focusable = false, Padding = new Thickness(4, 3, 4, 3) });
     }
 
     private void ResetTester_Click(object sender, RoutedEventArgs e)
     {
-        _tested.Clear();
-        _testerShown.Clear();
-        foreach (var k in _def.Keys) TesterKeyboard.HighlightKeyResource(k.Row, k.Col, null);
+        _testRun.Reset();
+        foreach (var k in _def.Keys) PaintTesterKey((k.Row, k.Col));
         TesterLog.Items.Clear();
         UpdateTesterProgress();
     }

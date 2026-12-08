@@ -17,15 +17,20 @@
             </Grid.ColumnDefinitions>
 
             <Border Background="{DynamicResource PanelBrush}" CornerRadius="8" Padding="14,12">
-                <StackPanel>
-                    <TextBlock Text="{l:Tr Leyenda, Legend}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
-                    <ItemsControl x:Name="Legend" />
-                    <TextBlock x:Name="ProgressText" Margin="0,8,0,4" Opacity="0.85" />
-                    <ProgressBar x:Name="Progress" Height="6" Maximum="1" />
-                    <Button Content="{l:Tr 'Empezar de nuevo', 'Start over'}" Margin="0,12,0,0" HorizontalAlignment="Left"
-                            Click="Reset_Click" Focusable="False"
-                            ToolTip="{l:Tr 'Vuelve a marcar todas las teclas como no probadas y vacía el registro', 'Marks every key as untested again and clears the log'}" />
-                </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Leyenda, Legend}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                        <ItemsControl x:Name="Legend" />
+                        <TextBlock x:Name="ProgressText" Margin="0,8,0,4" Opacity="0.85" />
+                        <ProgressBar x:Name="Progress" Height="6" Maximum="1" />
+                        <TextBlock Opacity="0.7" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0"
+                                   Text="{l:Tr 'Fn no cuenta: no envía nada al PC por sí sola (tampoco las teclas sin función). Se ven atenuadas.', 'Fn does not count: it sends nothing to the PC on its own (nor do keys with no function). They are shown faded.'}" />
+                        <c:TesterStats x:Name="Stats" />
+                        <Button Content="{l:Tr 'Empezar de nuevo', 'Start over'}" Margin="0,12,0,0" HorizontalAlignment="Left"
+                                Click="Reset_Click" Focusable="False"
+                                ToolTip="{l:Tr 'Vuelve a marcar todas las teclas como no probadas y pone a cero los rebotes, el máximo de teclas a la vez y el registro', 'Marks every key as untested again and resets the chatter counts, the most keys held at once and the log'}" />
+                    </StackPanel>
+                </ScrollViewer>
             </Border>
 
             <Border Grid.Column="2" Background="{DynamicResource PanelBrush}" CornerRadius="8" Padding="14,12">

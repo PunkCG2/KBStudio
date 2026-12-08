@@ -55,7 +55,6 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _connectTimer = new() { Interval = TimeSpan.FromSeconds(1.5) };
     private readonly Debouncer _lightingSend;
     private readonly DispatcherTimer _testerTimer = new() { Interval = TimeSpan.FromMilliseconds(40) };
-    private readonly HashSet<(int, int)> _tested = [];
 
     private KeyboardSession? _session;
     private bool _connecting;
