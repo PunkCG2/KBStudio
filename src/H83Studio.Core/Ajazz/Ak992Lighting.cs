@@ -46,24 +46,24 @@ public sealed class Ak992Lighting
     /// <summary>Per-key colour group shown in mode 0x13 (0..2 = Fn+1/2/3).</summary>
     public int CustomGroup { get => _raw[0x19]; set => _raw[0x19] = (byte)Math.Clamp(value, 0, Ak992CustomColors.GroupCount - 1); }
 
+    // Verified live on 2026-12-08 by toggling Fn+left Win and Fn+A/Fn+S and reading the record (0x05): the Win lock is
+    // byte 0x15 (WinFlag) and Mac mode byte 0x1B (MacMode), both 0x00 = off and 0xFF = on, not 0/1. Byte 0x14 (Key6Flag)
+    // read 0xFF in every state. Any other value reads as null = undetermined, and setting null leaves the byte as read.
     public const int WinLockOffset = 0x15;
     public const int MacModeOffset = 0x1B;
+    private const byte FlagOn = 0xFF;
 
-    // UNVERIFIED: 0 = off and 1 = on is assumed for WinFlag (0x15) and MacMode (0x1B); the official app's JSON only names
-    // the fields. Any other value (for example 0xFF) reads as null = undetermined. Setting null leaves
-    // the byte exactly as read, so an undetermined flag is only written once the user picks a value.
-
-    /// <summary>Windows key lock (WinFlag, byte 0x15; Fn+left Win on the keyboard). Null = value is neither 0 nor 1.</summary>
+    /// <summary>Windows key lock (WinFlag, byte 0x15; Fn+left Win on the keyboard). Null = value is neither 0x00 nor 0xFF.</summary>
     public bool? WinLock { get => Flag(_raw[WinLockOffset]); set => SetFlag(WinLockOffset, value); }
 
-    /// <summary>Mac mode (MacMode, byte 0x1B; Fn+A = Mac, Fn+S = Windows on the keyboard). Null = neither 0 nor 1.</summary>
+    /// <summary>Mac mode (MacMode, byte 0x1B; Fn+A = Mac, Fn+S = Windows on the keyboard). Null = neither 0x00 nor 0xFF.</summary>
     public bool? MacMode { get => Flag(_raw[MacModeOffset]); set => SetFlag(MacModeOffset, value); }
 
-    private static bool? Flag(byte b) => b switch { 0 => false, 1 => true, _ => null };
+    private static bool? Flag(byte b) => b switch { 0 => false, FlagOn => true, _ => null };
 
     private void SetFlag(int offset, bool? value)
     {
-        if (value is bool on) _raw[offset] = (byte)(on ? 1 : 0);
+        if (value is bool on) _raw[offset] = on ? FlagOn : (byte)0;
     }
 
     public Ak992Lighting Clone() => new(ToBytes());

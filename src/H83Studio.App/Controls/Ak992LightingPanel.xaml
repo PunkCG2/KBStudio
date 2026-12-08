@@ -37,7 +37,7 @@
                 <TextBlock TextWrapping="Wrap" Opacity="0.7" Margin="0,12,0,0"
                            Text="{l:Tr 'Los cambios se aplican al instante y el teclado los guarda. Las combinaciones Fn del teclado (Fn+\, Fn+flechas…) también cambian estos valores; pulsa «Releer» para verlos aquí. Algunos efectos no usan todos los ajustes.', 'Changes are applied instantly and the keyboard saves them. The keyboard Fn combinations (Fn+\, Fn+arrows…) also change these values; press &quot;Reload&quot; to see them here. Some effects do not use all the settings.'}" />
 
-                <!-- System flags of the same 29-byte record (WinFlag 0x15, MacMode 0x1B) -->
+                <!-- System flags of the same 29-byte record (Win lock 0x15, Mac mode 0x1B; 0x00 off, 0xFF on) -->
                 <TextBlock Text="{l:Tr 'Sistema', 'System'}" FontSize="16" FontWeight="SemiBold" Margin="0,24,0,10" />
                 <CheckBox x:Name="WinLockBox" Content="{l:Tr 'Bloquear tecla Windows', 'Lock Windows key'}" Margin="0,0,0,8" Click="System_Click"
                           ToolTip="{l:Tr 'Igual que Fn+Win izquierda en el teclado', 'Same as Fn+left Win on the keyboard'}" />

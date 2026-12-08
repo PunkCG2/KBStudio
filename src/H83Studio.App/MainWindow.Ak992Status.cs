@@ -10,7 +10,7 @@ public partial class MainWindow
     // ───────────────────────── AK992 status (battery, experimental) ─────────────────────────
 
     // Command 0x1A is read on connect, every 60 s while connected and on demand ("Read status" in the Lighting tab).
-    // Its meaning is unverified: byte 4 of the payload is shown as the battery only when it is 0..100. Any failure hides
+    // Its meaning is unverified: byte 0 of the payload is shown as the battery only when it is 0..100. Any failure hides
     // the battery and is otherwise ignored, so this can never drop the AK992 connection.
     private readonly DispatcherTimer _akStatusTimer = new() { Interval = TimeSpan.FromSeconds(60) };
     private bool _akStatusBusy;

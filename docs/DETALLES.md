@@ -376,11 +376,14 @@ Respaldo (`.kbs`).
 - **Bloqueo de la tecla Windows**: byte `0x15` del registro de iluminación (`WinFlag`).
 - **Modo Mac**: byte `0x1B` del registro de iluminación (`MacMode`). Es un offset dentro del registro, no el comando
   `0x1B`.
-- Se supone que en los dos 0 = desactivado y 1 = activado. Los datos del fabricante solo dan el nombre de los campos,
-  así que esto **no está verificado**. Si el teclado devuelve otro valor, la app lo muestra como desconocido.
-- **Batería** (experimental): el comando `0x1A` devuelve un registro de 6 bytes. El programa del fabricante pasa uno de
-  esos bytes a su interfaz, probablemente el nivel de batería. KBStudio muestra ese byte en la barra de estado. Su
-  significado no está verificado.
+- Los dos usan **0x00 = desactivado y 0xFF = activado** (verificado el 8/12/2026: Fn+Win izquierda y Fn+A/Fn+S los
+  cambian, y al escribirlos desde la app la tecla Windows se bloquea al momento y el teclado lo conserva). El byte
+  `0x14` vale 0xFF en todos los estados. Si el teclado devuelve otro valor, la app lo muestra como desconocido y no lo
+  toca.
+- **Batería** (experimental): el comando `0x1A` devuelve un registro de 6 bytes; por cable se leyó `64 02 00 00 00 00`.
+  KBStudio muestra el byte 0 (0x64 = 100) como nivel de batería. El byte 1 (2) es probablemente el modo de conexión.
+  El indicador de batería del propio teclado (Fn+Retroceso) no muestra nada por cable, así que el nivel aún no está
+  contrastado.
 
 ---
 
@@ -430,11 +433,11 @@ que ejecuta una macro, entra en el bootloader o borra los ajustes del teclado.
 
 ## Limitaciones conocidas y puntos sin verificar
 
-- **Fallo de «Crear respaldo» en el AK992 (en revisión)**: en la pestaña Respaldo del AK992, «Crear respaldo» no guarda
-  nada. Las lecturas del teclado salen bien y los mismos datos se guardan correctamente en una prueba unitaria, así que
-  el fallo está después. El panel ahora registra y muestra cualquier excepción.
-- **AK992, sin probar en el teclado**: los tipos de tecla de ratón y de sistema, los pasos de ratón en las macros, los
-  valores del bloqueo de Windows y del modo Mac, y el significado del byte de batería de `0x1A`.
+- **«Crear respaldo» en el AK992**: se informó una vez que no guardaba nada; el 8/12/2026 no se pudo reproducir (el
+  respaldo se guarda y aparece en la lista). El panel ahora registra y muestra cualquier excepción. Ojo: «Exportar
+  estado actual…» solo escribe un archivo `.kbs` y no añade nada a la lista.
+- **AK992, sin probar en el teclado**: los tipos de tecla de ratón y de sistema, los pasos de ratón en las macros y el
+  nivel de batería leído sin cable.
 - **Tecla Fn del AK992**: no envía nada por sí sola, así que la prueba de teclas no puede mostrarla, y la capa Fn no se
   puede editar.
 - **Rebotes en la prueba de teclas del H83**: la app consulta la matriz por VIA cada 40 ms, así que no puede ver rebotes

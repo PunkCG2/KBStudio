@@ -355,10 +355,12 @@ KBStudio therefore keeps the last keymap and macros it wrote in `%AppData%\KBStu
 
 - **Windows key lock**: byte `0x15` of the lighting record (`WinFlag`).
 - **Mac mode**: byte `0x1B` of the lighting record (`MacMode`). This is a byte offset in the record, not command `0x1B`.
-- Both are assumed to be 0 = off and 1 = on. The vendor data only names the fields, so this is **unverified**. If the
-  keyboard reports another value, the app shows it as unknown.
-- **Battery** (experimental): command `0x1A` returns a 6-byte record. The vendor program passes one byte of it to its
-  UI, probably the battery level. KBStudio shows that byte in the status bar. Its meaning is not verified.
+- Both use **0x00 = off and 0xFF = on** (verified on 2026-12-08: Fn+left Win and Fn+A/Fn+S change them, and writing
+  them from the app locks the Windows key at once and is kept by the keyboard). Byte `0x14` reads 0xFF in every state.
+  If the keyboard reports another value, the app shows it as unknown and leaves it alone.
+- **Battery** (experimental): command `0x1A` returns a 6-byte record; over the cable it read `64 02 00 00 00 00`.
+  KBStudio shows byte 0 (0x64 = 100) as the battery level. Byte 1 (2) is probably the connection mode. The keyboard's
+  own battery display (Fn+Backspace) shows nothing over the cable, so the level is not cross-checked yet.
 
 ---
 
@@ -407,11 +409,11 @@ key that runs a macro, enters the bootloader or wipes the keyboard's settings.
 
 ## Known limitations and unverified items
 
-- **AK992 "Create backup" bug (under investigation)**: in the AK992 Backup tab, "Crear respaldo" (Create backup) saves
-  nothing. The keyboard reads succeed, and the same data saves correctly in a unit test, so the failure comes later.
-  The panel now logs and shows any exception.
-- **AK992, not yet tested on the keyboard**: the mouse and system key types, mouse steps in macros, the Windows lock and
-  Mac mode values, and the meaning of the `0x1A` battery byte.
+- **AK992 "Create backup"**: reported once as saving nothing; it could not be reproduced on 2026-12-08 (the backup is
+  saved and listed). The panel now logs and shows any exception. Note that "Exportar estado actual…" only writes a
+  `.kbs` file and does not add an entry to the list.
+- **AK992, not yet tested on the keyboard**: the mouse and system key types, mouse steps in macros, and the battery
+  level read wirelessly.
 - **AK992 Fn key**: it sends nothing on its own, so the key tester cannot show it, and the Fn layer cannot be edited.
 - **H83 key tester chatter**: the app polls the switch matrix over VIA every 40 ms, so chatter shorter than that cannot
   be seen.

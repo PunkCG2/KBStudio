@@ -93,7 +93,7 @@ Primitivas en la clase `CEevisionUSBDevice` (rango 0x47a000–0x47d800); llamada
 | 0x12 | `FUN_0047ca60` | escritura | 0x17A bytes (126×RGB) | colores en tiempo real (modos audio/captura de pantalla) | [O] trama; [I] volátil |
 | 0x15 | `FUN_0047bb00` | escritura | blob de macros desde 0 | subida de macros (ver 3.5) | [O] |
 | 0x17 | `FUN_0047bd90` | escritura | bloques fijos de 0x38 | solo lo usa el ratón (`FUN_004a77f0`) | [O]; no usar |
-| 0x1A | `FUN_0047d2f0` | lectura | 6 bytes, offset 0 | estado (inalámbrico; se envía `resp[8+4]` a la UI con WM 0xD01, ¿batería?) | [O] trama; [I] semántica |
+| 0x1A | `FUN_0047d2f0` | lectura | 6 bytes, offset 0 | estado (inalámbrico; se envía `resp[8+4]` a la UI con WM 0xD01, ¿batería?). Por cable el 8/12/2026 devolvió `64 02 00 00 00 00`: byte 0 = 0x64 (¿100 % batería?), byte 1 = 2 (¿modo cable?); `resp[8+4]` = 0 | [O] trama; [I] semántica |
 | 0x1B | `FUN_0047c270` | lectura | `nTeclas` bytes desde 0 | 1 byte por slot de tecla (¿índice de LED?) | [O] trama; [I] semántica |
 | 0x1C | `FUN_0047b350` | – | sin datos | se envía al cambiar el interruptor global de luces / eventos de energía (`FUN_004b6560`, `FUN_0045d640`) | [I] |
 | 0xAA | `FUN_0047d4e0` | – | sin datos | solo en modo receptor: "¿teclado conectado?" → OK si `resp[8]==0xFF` | [O] |
@@ -168,12 +168,12 @@ Registro de **0x1D (29) bytes por perfil**, offset `perfil*0x1D` (`FUN_00494a40`
 | 0x11 | (lo reporta el evento 0x11xx; la app escribe 0) [I] |
 | 0x12 | `ZZCCLedMode` |
 | 0x13 | `WFlag` (¿intercambio WASD/flechas?) |
-| 0x14 | `Key6Flag` (6KRO/NKRO) |
-| 0x15 | `WinFlag` (bloqueo de Win) |
+| 0x14 | `Key6Flag` (6KRO/NKRO); leído 0xFF en todos los estados [O 8/12/2026] |
+| 0x15 | `WinFlag` (bloqueo de Win): 0x00 desbloqueada, 0xFF bloqueada; escribible con 06 [verificado 8/12/2026] |
 | 0x16 | `PollingRate` |
 | 0x17, 0x18, 0x1A | 0 |
 | 0x19 | `CustomGroup` (grupo de colores custom activo) |
-| 0x1B | `MacMode` |
+| 0x1B | `MacMode`: 0x00 Windows, 0xFF Mac (Fn+S / Fn+A); escribible con 06 [verificado 8/12/2026] |
 | 0x1C | `Wheel` |
 
 Códigos de modo (`default_light.json`, grupo 0 = teclado; la UI guarda el índice y la app envía `value`) [O]:
