@@ -1,0 +1,19 @@
+# Most files keep the line endings they were committed with (the app sources are CRLF).
+# Scripts and firmware sources are built on Linux (CI, WSL), so they are always LF.
+*.sh      text eol=lf
+*.py      text eol=lf
+*.c       text eol=lf
+*.h       text eol=lf
+*.inc     text eol=lf
+*.ld      text eol=lf
+rules.mk  text eol=lf
+*.yml     text eol=lf
+*.yaml    text eol=lf
+
+*.bin     binary
+*.elf     binary
+*.png     binary
+*.ico     binary
+*.dll     binary
+*.exe     binary
+*.cat     binary

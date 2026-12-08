@@ -1,0 +1,22 @@
+name: Feature request / Propuesta
+description: An idea for KBStudio or the add-on. / Una idea para KBStudio o el add-on.
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: keyboard
+    attributes:
+      label: Keyboard / Teclado
+      options:
+        - Hina T Susike H83 Pro / Inland V83P
+        - AJAZZ AK992
+        - Both / Ambos
+        - App only / Solo la app
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea
+      description: What it should do and why. / Qué debería hacer y por qué.
+    validations:
+      required: true

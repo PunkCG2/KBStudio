@@ -1,5 +1,10 @@
 # KBStudio
 
+[![CI](https://github.com/PunkCG2/KBStudio/actions/workflows/ci.yml/badge.svg)](https://github.com/PunkCG2/KBStudio/actions/workflows/ci.yml)
+[![Firmware add-on](https://github.com/PunkCG2/KBStudio/actions/workflows/firmware.yml/badge.svg)](https://github.com/PunkCG2/KBStudio/actions/workflows/firmware.yml)
+[![Release](https://img.shields.io/github/v/release/PunkCG2/KBStudio)](https://github.com/PunkCG2/KBStudio/releases/latest)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
+
 [Español](README.es.md) · **English**
 
 KBStudio is a native Windows app that configures two mechanical keyboards without VIA and without the
@@ -146,6 +151,26 @@ dotnet publish src\H83Studio.App\H83Studio.App.csproj -c Release -r win-x64 --se
 The version comes from `<Version>` in `src/H83Studio.App/H83Studio.App.csproj`. The project folders and namespaces
 still say `H83Studio`, the app's old name. The executable is `KBStudio.exe`.
 
+Firmware add-on (Linux or WSL, with `gcc` and the Arm GNU toolchain):
+
+```
+cd firmware/addon
+gcc -std=c11 -Wall -Wextra -Werror -Wno-unused-function -I. host_test.c -o host_test && ./host_test
+./build.sh                      # add-on only
+./build.sh <your-factory.bin>   # also writes out/v83p-factory-perkey.bin
+```
+
+### Continuous integration
+
+- **CI** (`.github/workflows/ci.yml`): builds the solution with warnings as errors and runs the unit tests on Windows.
+- **Firmware add-on** (`firmware.yml`): runs the host test bench and builds the add-on with the Arm toolchain. It
+  checks the 4 KB size limit and compares the result with the committed `h83_patch.bin`.
+- **Release** (`release.yml`): on a `vX.Y.Z` tag, it tests, publishes the win-x64 package (with
+  `packaging/LEEME.txt`) and attaches the zip to the GitHub Release.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the rules and the release steps, and [CHANGELOG.md](CHANGELOG.md) for the
+changes in each version.
+
 ### Repository layout
 
 | Path | Contents |
@@ -156,6 +181,8 @@ still say `H83Studio`, the app's old name. The executable is `KBStudio.exe`.
 | `definition/h83pro.json` | A VIA definition for the H83 Pro |
 | `docs/` | The AK992 protocol notes (Spanish), `factory-re-notes.md`, the analysis report, the feature-ideas review, and [DETAILS.md](docs/DETAILS.md) |
 | `tools/` | Helper scripts: `probe.ps1` with `ViaProbe.cs`, `select-tab.ps1`, `capture-window.ps1`, `make-icon.ps1` |
+| `packaging/` | `LEEME.txt` included in the release zip |
+| `.github/` | Workflows (CI, firmware add-on, release), Dependabot, and issue and pull request templates |
 
 ## Where the app keeps its data
 
@@ -172,6 +199,10 @@ If you used the app under its old name, `%AppData%\H83Studio` is moved there on 
 
 [docs/DETAILS.md](docs/DETAILS.md) covers the architecture, the add-on design, the AK992 protocol, testing, known
 limitations and the project history.
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for how to report a problem privately.
 
 ## License and disclaimer
 

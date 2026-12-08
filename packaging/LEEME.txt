@@ -1,0 +1,68 @@
+KBStudio {VERSION}
+===============
+
+Configurador para teclados mecánicos, sin necesidad de VIA ni del programa del fabricante.
+Disponible en español e inglés, con tema claro y oscuro (botón de engranaje, arriba a la derecha).
+
+Teclados compatibles
+--------------------
+Los dos teclados tienen las mismas pestañas: Teclas, Iluminación, Colores por tecla, Macros,
+Prueba de teclas y Respaldo.
+- Hina T Susike H83 Pro (Inland V83P), por USB: además, Firmware (lectura y escritura).
+- AJAZZ AK992, por cable USB. La capa Fn está en el firmware y no se puede cambiar.
+
+Novedades de la 0.11.0
+----------------------
+- Deshacer y rehacer (Ctrl+Z / Ctrl+Y y botones arriba) para teclas, colores por tecla y
+  macros guardadas, en los dos teclados. "Revertir todo" vuelve a como estaba al conectar.
+- Una sola ventana por teclado: si el teclado ya está abierto en otra ventana de KBStudio,
+  la nueva lo avisa y no lo toca. Otra ventana puede usar el otro teclado.
+- Diagnóstico (menú del engranaje): guardar o copiar un informe, ventana "Traza HID" y
+  registro en %AppData%\KBStudio\logs. El texto de las macros y las teclas pulsadas solo se
+  guardan con "Registro detallado" activado.
+- Respaldo:
+  - Archivos .kbs para los dos teclados (exportar e importar).
+  - H83 Pro: también exporta e importa el formato JSON de VIA.
+  - AK992: nueva pestaña Respaldo.
+- Selector de teclas con búsqueda (español e inglés, sin importar tildes).
+- AK992: teclas de ratón (izquierdo, derecho, central, atrás, adelante) y de sistema
+  (apagar, suspender, despertar).
+- Macros: biblioteca común a los dos teclados (archivos .kbmacros), espacio usado
+  ("Usado X de Y bytes"). En el AK992, pausa mínima entre eventos ajustable y clics de
+  ratón dentro de las macros.
+- AK992: bloqueo de la tecla Windows y modo Mac en Iluminación › Sistema. Nivel de batería
+  en la barra de estado.
+- Prueba de teclas: teclas que faltan por probar, rebotes con umbral ajustable y número de
+  teclas pulsadas a la vez.
+- H83 Pro: el esquema al mantener Fn puede colorear cada tecla según su función (multimedia,
+  capas, macros, iluminación, Bluetooth…). Necesita el añadido de firmware 3.2 o posterior
+  (recomendado 3.4: capas en violeta, iluminación en cian).
+
+Uso
+---
+Ejecuta KBStudio.exe. No hace falta instalar nada: .NET va incluido.
+La carpeta Drivers tiene que estar junto al .exe. Solo se usa para instalar el driver
+del modo de carga del H83 Pro.
+
+Datos
+-----
+La configuración propia de la app se guarda en %AppData%\KBStudio:
+- firmwares guardados y respaldos (ak992-backups para el AK992);
+- nombres de efectos y de macros, biblioteca de macros;
+- la copia de las teclas y macros del AK992. El teclado no permite leerlas, así que
+  la app recuerda lo último que escribió;
+- idioma, tema y ajustes (settings.json), y el registro (logs).
+Si venías de "H83 Studio", la carpeta %AppData%\H83Studio se traslada sola la primera vez.
+
+Recuperación
+------------
+- H83 Pro: mantén Esc al conectarlo (borra la configuración) o usa el contacto BOOT
+  que hay debajo de la tecla espaciadora.
+- AK992: mantén Fn+Espacio de 3 a 5 segundos para restaurar la configuración de fábrica.
+
+Pendiente de verificar en esta versión
+--------------------------------------
+- AK992: las teclas de sistema (apagar, suspender, despertar) no se han probado en el teclado.
+- AK992: la batería se lee del estado del teclado (experimental); por cable el teclado no
+  muestra su propio nivel, así que aún no se ha contrastado.
+- La vista del H83 Pro en modo de carga (solo la pestaña Firmware) no se ha probado en vivo.

@@ -405,6 +405,11 @@ key that runs a macro, enters the bootloader or wipes the keyboard's settings.
   Build it with any host C compiler, for example `cc host_test.c -o host_test`.
 - **On the keyboards**: most features were also checked by hand on real keyboards. The items that were not are listed
   in the next section.
+- **Continuous integration**: GitHub Actions runs on every push and pull request.
+  - `ci.yml` builds the solution with warnings as errors and runs the unit tests on Windows.
+  - `firmware.yml` runs the host test bench and builds the add-on with the Arm toolchain (14.2.Rel1), within the
+    4 KB limit.
+  - `release.yml` publishes the win-x64 package for a `vX.Y.Z` tag and attaches it to the GitHub Release.
 
 ---
 

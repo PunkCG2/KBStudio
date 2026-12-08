@@ -11,3 +11,5 @@ firmware/addon/h83_patch.map
 # Local only: factory firmware, images, dumps and other material that must not be published; release output.
 private/
 release/
+__pycache__/
+firmware/addon/host_test

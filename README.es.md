@@ -1,5 +1,10 @@
 # KBStudio
 
+[![CI](https://github.com/PunkCG2/KBStudio/actions/workflows/ci.yml/badge.svg)](https://github.com/PunkCG2/KBStudio/actions/workflows/ci.yml)
+[![Firmware add-on](https://github.com/PunkCG2/KBStudio/actions/workflows/firmware.yml/badge.svg)](https://github.com/PunkCG2/KBStudio/actions/workflows/firmware.yml)
+[![Release](https://img.shields.io/github/v/release/PunkCG2/KBStudio)](https://github.com/PunkCG2/KBStudio/releases/latest)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
+
 **Español** · [English](README.md)
 
 KBStudio es una aplicación nativa de Windows que configura dos teclados mecánicos sin VIA y sin el programa del
@@ -152,6 +157,27 @@ dotnet publish src\H83Studio.App\H83Studio.App.csproj -c Release -r win-x64 --se
 La versión sale de `<Version>` en `src/H83Studio.App/H83Studio.App.csproj`. Las carpetas de los proyectos y los
 espacios de nombres siguen llamándose `H83Studio`, el nombre antiguo de la app. El ejecutable es `KBStudio.exe`.
 
+Añadido de firmware (Linux o WSL, con `gcc` y la toolchain Arm GNU):
+
+```
+cd firmware/addon
+gcc -std=c11 -Wall -Wextra -Werror -Wno-unused-function -I. host_test.c -o host_test && ./host_test
+./build.sh                       # solo el añadido
+./build.sh <tu-fabrica.bin>      # además genera out/v83p-factory-perkey.bin
+```
+
+### Integración continua
+
+- **CI** (`.github/workflows/ci.yml`): compila la solución tratando los avisos como errores y pasa las pruebas
+  unitarias en Windows.
+- **Firmware add-on** (`firmware.yml`): pasa el banco de pruebas en el host y compila el añadido con la toolchain de
+  Arm. Comprueba el límite de 4 KB y compara el resultado con el `h83_patch.bin` del repositorio.
+- **Release** (`release.yml`): con una etiqueta `vX.Y.Z`, pasa las pruebas, publica el paquete win-x64 (con
+  `packaging/LEEME.txt`) y adjunta el zip a la GitHub Release.
+
+Las normas y los pasos para publicar una versión están en [CONTRIBUTING.md](CONTRIBUTING.md). Los cambios de cada
+versión están en [CHANGELOG.md](CHANGELOG.md).
+
 ### Estructura del repositorio
 
 | Ruta | Contenido |
@@ -162,6 +188,8 @@ espacios de nombres siguen llamándose `H83Studio`, el nombre antiguo de la app.
 | `definition/h83pro.json` | Una definición de VIA para el H83 Pro |
 | `docs/` | Las notas del protocolo del AK992 (en español), `factory-re-notes.md`, el informe de análisis, la revisión de ideas y [DETALLES.md](docs/DETALLES.md) |
 | `tools/` | Scripts de ayuda: `probe.ps1` con `ViaProbe.cs`, `select-tab.ps1`, `capture-window.ps1`, `make-icon.ps1` |
+| `packaging/` | `LEEME.txt` que va dentro del zip de la release |
+| `.github/` | Workflows (CI, añadido de firmware, release), Dependabot y plantillas de issues y pull requests |
 
 ## Dónde guarda la app sus datos
 
@@ -178,6 +206,10 @@ Si usabas la app con su nombre antiguo, la carpeta `%AppData%\H83Studio` se tras
 
 [docs/DETALLES.md](docs/DETALLES.md) explica la arquitectura, el diseño del añadido, el protocolo del AK992, las
 pruebas, las limitaciones conocidas y la historia del proyecto.
+
+## Seguridad
+
+Cómo informar de un problema en privado: [SECURITY.md](SECURITY.md).
 
 ## Licencia y aviso
 

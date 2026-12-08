@@ -428,6 +428,11 @@ que ejecuta una macro, entra en el bootloader o borra los ajustes del teclado.
   Se compila con cualquier compilador de C del PC, por ejemplo `cc host_test.c -o host_test`.
 - **En los teclados**: la mayoría de las funciones se comprobaron también a mano en teclados reales. Las que no, se
   enumeran en la sección siguiente.
+- **Integración continua**: GitHub Actions se ejecuta en cada push y pull request.
+  - `ci.yml` compila la solución tratando los avisos como errores y pasa las pruebas unitarias en Windows.
+  - `firmware.yml` pasa el banco de pruebas en el host y compila el añadido con la toolchain de Arm (14.2.Rel1),
+    dentro del límite de 4 KB.
+  - `release.yml` publica el paquete win-x64 para una etiqueta `vX.Y.Z` y lo adjunta a la GitHub Release.
 
 ---
 

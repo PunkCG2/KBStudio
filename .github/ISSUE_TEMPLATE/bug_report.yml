@@ -1,0 +1,42 @@
+name: Bug report / Error
+description: Something does not work as expected. / Algo no funciona como debería.
+labels: [bug]
+body:
+  - type: dropdown
+    id: keyboard
+    attributes:
+      label: Keyboard / Teclado
+      options:
+        - Hina T Susike H83 Pro / Inland V83P
+        - AJAZZ AK992
+        - Both / Ambos
+        - None / Ninguno
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: KBStudio version / Versión
+      placeholder: "0.11.0"
+    validations:
+      required: true
+  - type: input
+    id: addon
+    attributes:
+      label: H83 add-on version (if any) / Versión del add-on del H83
+      placeholder: "3.4"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened / Qué pasó
+      description: Steps, what you expected and what you got. / Pasos, qué esperabas y qué pasó.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics / Diagnóstico
+      description: >
+        Gear menu › "Copiar diagnóstico", pasted here. It contains no macro text unless "Registro detallado" is on.
+        / Menú del engranaje › «Copiar diagnóstico», pegado aquí.
+      render: text

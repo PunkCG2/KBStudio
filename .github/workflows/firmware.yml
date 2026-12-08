@@ -1,0 +1,59 @@
+name: Firmware add-on
+
+on:
+  push:
+    branches: [main]
+    paths: ['firmware/addon/**', '.github/workflows/firmware.yml']
+  pull_request:
+    paths: ['firmware/addon/**', '.github/workflows/firmware.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  addon:
+    name: Host tests and ARM build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: firmware/addon
+    steps:
+      - uses: actions/checkout@v4
+
+      # The host test bench fakes the vendor functions and checks the painting and protocol logic.
+      - name: Host test bench
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror -Wno-unused-function -I. host_test.c -o host_test
+          ./host_test | tee host_test.log
+          if grep -q '^FAIL' host_test.log; then exit 1; fi
+          echo "$(grep -c '^ok' host_test.log) checks passed" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check make_image.py
+        run: python3 -m py_compile make_image.py
+
+      - uses: carlosperate/arm-none-eabi-gcc-action@v1
+        with:
+          release: '14.2.Rel1'
+
+      # Builds the add-on only: the factory firmware is not in the repository, so no full image is made here.
+      - name: Build the add-on
+        run: |
+          cp h83_patch.bin committed.bin
+          ./build.sh
+          size=$(stat -c %s h83_patch.bin)
+          echo "Add-on size: $size bytes (limit 4096)" >> "$GITHUB_STEP_SUMMARY"
+          [ "$size" -le 4096 ] || { echo "::error::add-on is $size bytes, over the 4096-byte slot"; exit 1; }
+          if cmp -s committed.bin h83_patch.bin; then
+            echo "The committed h83_patch.bin matches this build." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::h83_patch.bin built here differs from the committed one (toolchain differences are possible); rebuild and commit it if h83_patch.c changed."
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h83-addon
+          path: |
+            firmware/addon/h83_patch.bin
+            firmware/addon/h83_patch.elf
+            firmware/addon/h83_patch.map

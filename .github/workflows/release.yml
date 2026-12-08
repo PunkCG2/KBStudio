@@ -1,0 +1,66 @@
+name: Release
+
+# Builds the self-contained Windows x64 package and attaches it to the GitHub Release of the tag.
+# Run it by pushing a tag such as v0.12.0, or by hand for an existing tag.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to build (for example v0.11.0)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    name: Publish win-x64
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Check the version
+        shell: pwsh
+        run: |
+          [xml]$proj = Get-Content src/H83Studio.App/H83Studio.App.csproj
+          $version = ($proj.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
+          if ("v$version" -ne $env:TAG) { throw "Tag $env:TAG does not match <Version>$version</Version> in H83Studio.App.csproj" }
+          "VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Test
+        run: dotnet test tests/H83Studio.Core.Tests -c Release
+
+      - name: Publish
+        shell: pwsh
+        run: |
+          $out = "dist/KBStudio-$env:VERSION-win-x64"
+          dotnet publish src/H83Studio.App/H83Studio.App.csproj -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true `
+            -p:DebugType=none -o $out
+          (Get-Content packaging/LEEME.txt -Raw).Replace('{VERSION}', $env:VERSION) | Set-Content "$out/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path $out -DestinationPath "$out.zip" -CompressionLevel Optimal
+          $hash = (Get-FileHash "$out.zip" -Algorithm SHA256).Hash
+          "ZIP=$out.zip" >> $env:GITHUB_ENV
+          "SHA256 ($((Split-Path $out -Leaf)).zip): ``$hash``" >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Attach to the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view $env:TAG *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:TAG $env:ZIP --clobber
+          } else {
+            gh release create $env:TAG $env:ZIP --title "KBStudio $env:VERSION" --notes "See CHANGELOG.md for the changes in this version." --verify-tag
+          }
