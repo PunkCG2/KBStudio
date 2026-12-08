@@ -2,8 +2,8 @@ namespace H83Studio.Core.Ajazz;
 
 /// <summary>
 /// One profile's lighting/system record of the AK992 (29 bytes, commands 0x05 / 0x06; docs/ak992-protocolo.md §3.3).
-/// Only the lighting bytes (1..8) are editable here; the system bytes (NKRO, Win lock, polling rate, Mac mode...) are
-/// carried over unchanged from what the keyboard reported.
+/// The lighting bytes (1..8), the per-key group (0x19) and two system flags (Win lock 0x15, Mac mode 0x1B) are editable
+/// here; every other byte (NKRO, polling rate, WASD swap, wheel...) is carried over unchanged from what the keyboard reported.
 /// </summary>
 public sealed class Ak992Lighting
 {
@@ -45,6 +45,26 @@ public sealed class Ak992Lighting
 
     /// <summary>Per-key colour group shown in mode 0x13 (0..2 = Fn+1/2/3).</summary>
     public int CustomGroup { get => _raw[0x19]; set => _raw[0x19] = (byte)Math.Clamp(value, 0, Ak992CustomColors.GroupCount - 1); }
+
+    public const int WinLockOffset = 0x15;
+    public const int MacModeOffset = 0x1B;
+
+    // UNVERIFIED: 0 = off and 1 = on is assumed for WinFlag (0x15) and MacMode (0x1B); the official app's JSON only names
+    // the fields. Any other value (for example 0xFF) reads as null = undetermined. Setting null leaves
+    // the byte exactly as read, so an undetermined flag is only written once the user picks a value.
+
+    /// <summary>Windows key lock (WinFlag, byte 0x15; Fn+left Win on the keyboard). Null = value is neither 0 nor 1.</summary>
+    public bool? WinLock { get => Flag(_raw[WinLockOffset]); set => SetFlag(WinLockOffset, value); }
+
+    /// <summary>Mac mode (MacMode, byte 0x1B; Fn+A = Mac, Fn+S = Windows on the keyboard). Null = neither 0 nor 1.</summary>
+    public bool? MacMode { get => Flag(_raw[MacModeOffset]); set => SetFlag(MacModeOffset, value); }
+
+    private static bool? Flag(byte b) => b switch { 0 => false, 1 => true, _ => null };
+
+    private void SetFlag(int offset, bool? value)
+    {
+        if (value is bool on) _raw[offset] = (byte)(on ? 1 : 0);
+    }
 
     public Ak992Lighting Clone() => new(ToBytes());
 

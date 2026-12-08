@@ -36,6 +36,20 @@
                 </StackPanel>
                 <TextBlock TextWrapping="Wrap" Opacity="0.7" Margin="0,12,0,0"
                            Text="{l:Tr 'Los cambios se aplican al instante y el teclado los guarda. Las combinaciones Fn del teclado (Fn+\, Fn+flechas…) también cambian estos valores; pulsa «Releer» para verlos aquí. Algunos efectos no usan todos los ajustes.', 'Changes are applied instantly and the keyboard saves them. The keyboard Fn combinations (Fn+\, Fn+arrows…) also change these values; press &quot;Reload&quot; to see them here. Some effects do not use all the settings.'}" />
+
+                <!-- System flags of the same 29-byte record (WinFlag 0x15, MacMode 0x1B) -->
+                <TextBlock Text="{l:Tr 'Sistema', 'System'}" FontSize="16" FontWeight="SemiBold" Margin="0,24,0,10" />
+                <CheckBox x:Name="WinLockBox" Content="{l:Tr 'Bloquear tecla Windows', 'Lock Windows key'}" Margin="0,0,0,8" Click="System_Click"
+                          ToolTip="{l:Tr 'Igual que Fn+Win izquierda en el teclado', 'Same as Fn+left Win on the keyboard'}" />
+                <CheckBox x:Name="MacModeBox" Content="{l:Tr 'Modo Mac', 'Mac mode'}" Margin="0,0,0,8" Click="System_Click"
+                          ToolTip="{l:Tr 'Igual que Fn+A (Mac) y Fn+S (Windows) en el teclado', 'Same as Fn+A (Mac) and Fn+S (Windows) on the keyboard'}" />
+                <TextBlock TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,10"
+                           Text="{l:Tr 'Una casilla a medio marcar significa que el teclado dio un valor desconocido; no se cambia hasta que la marques o desmarques.', 'A half-checked box means the keyboard reported an unknown value; it is not changed until you check or uncheck it.'}" />
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="{l:Tr 'Leer estado', 'Read status'}" Click="ReadStatus_Click"
+                            ToolTip="{l:Tr 'Lee el registro de estado (comando 0x1A, experimental) y muestra sus 6 bytes', 'Reads the status record (command 0x1A, experimental) and shows its 6 bytes'}" />
+                    <TextBlock x:Name="StatusHexText" VerticalAlignment="Center" Margin="12,0,0,0" FontFamily="Consolas" Opacity="0.8" TextWrapping="Wrap" />
+                </StackPanel>
             </StackPanel>
             <StackPanel x:Name="ColorPanel" Grid.Column="2">
                 <TextBlock Text="{l:Tr 'Color', 'Color'}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />

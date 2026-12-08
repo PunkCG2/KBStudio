@@ -152,6 +152,7 @@ public partial class MainWindow : Window
         Ak992Colors.RestoreRequested += () => Ak992Light.RestorePreviousEffect();
         Ak992Light.ModeChanged += () => Ak992Colors.SetKeyboardState(Ak992Light.ShowsCustomColors, Ak992Light.CustomGroup,
             H83Studio.Core.Ajazz.Ak992Lighting.EffectName(Ak992Light.ShowsCustomColors ? Ak992Light.PreviousMode : Ak992Light.CurrentMode));
+        InitAk992Status();
         Closed += (_, _) => { _session?.Dispose(); _ak?.Dispose(); };
     }
 
@@ -217,6 +218,7 @@ public partial class MainWindow : Window
                 Ak992Light.Load(dev, light.Profile, light.Lighting); // raises ModeChanged, which updates the colours tab
                 Ak992MacroEditor.Load(_catalog, Ak992MacroStore.Load(), info.MacroBytes, Ak992MacroBytes);
                 Message(L.T($"{SupportedKeyboard.Ak992.Name} conectado.", $"{SupportedKeyboard.Ak992.Name} connected."));
+                StartAk992Status();
             }
         }
         catch (Exception ex)
@@ -288,6 +290,7 @@ public partial class MainWindow : Window
     {
         if (_ak is null) return;
         Ak992Tester.Active = false;
+        StopAk992Status();
         Ak992Keys.Unload();
         Ak992Light.Unload();
         Ak992Colors.Unload();

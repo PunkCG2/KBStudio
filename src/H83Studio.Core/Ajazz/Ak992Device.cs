@@ -56,14 +56,30 @@ public sealed class Ak992Device : IDisposable
     public void WriteBlockInSession(byte command, ReadOnlySpan<byte> data, int baseOffset = 0)
     {
         var copy = data.ToArray();
-        Transact(Ak992Protocol.CmdBegin);
-        for (int o = 0; o < copy.Length; o += Ak992Protocol.MaxBlock)
+        // Held for the whole session so the periodic status read (0x1A) never lands between 0x01 and 0x02.
+        lock (_sessionLock)
         {
-            int n = Math.Min(Ak992Protocol.MaxBlock, copy.Length - o);
-            Transact(command, baseOffset + o, copy.AsSpan(o, n));
+            Transact(Ak992Protocol.CmdBegin);
+            for (int o = 0; o < copy.Length; o += Ak992Protocol.MaxBlock)
+            {
+                int n = Math.Min(Ak992Protocol.MaxBlock, copy.Length - o);
+                Transact(command, baseOffset + o, copy.AsSpan(o, n));
+            }
+            Thread.Sleep(10);
+            Transact(Ak992Protocol.CmdEnd);
         }
-        Thread.Sleep(10);
-        Transact(Ak992Protocol.CmdEnd);
+    }
+
+    private readonly object _sessionLock = new();
+
+    /// <summary>
+    /// Reads the 6-byte status record (0x1A, read only, no session). EXPERIMENTAL: meaning unverified, see
+    /// <see cref="Ak992Status"/>. Waits for any write session in progress to finish first.
+    /// </summary>
+    public Ak992Status ReadStatus()
+    {
+        lock (_sessionLock)
+            return Ak992Status.Parse(Transact(Ak992Protocol.CmdReadStatus, 0, length: Ak992Protocol.StatusLength));
     }
 
     public Ak992Info ReadInfo()

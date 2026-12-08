@@ -25,6 +25,11 @@ public partial class Ak992LightingPanel : UserControl
     public event Action<string>? Message;
     public event Action<Exception>? DeviceFailed;
 
+    /// <summary>Raised after "Read status" (null when the keyboard refused or did not answer 0x1A).</summary>
+    public event Action<Ak992Status?>? StatusRead;
+
+    private bool _systemChanged;
+
     public Ak992LightingPanel()
     {
         InitializeComponent();
@@ -129,6 +134,9 @@ public partial class Ak992LightingPanel : UserControl
             SpeedSlider.Value = l.Speed;
             (l.Direction == 0 ? DirectionA : DirectionB).IsChecked = true;
             MulticolorBox.IsChecked = l.Multicolor;
+            // null (a value other than 0/1) shows as half-checked: undetermined, and left as read until the user clicks.
+            WinLockBox.IsChecked = l.WinLock;
+            MacModeBox.IsChecked = l.MacMode;
             var (r, g, b) = l.Color;
             ColorPicker.Color = Color.FromRgb(r, g, b);
             UpdatePreview();
@@ -170,6 +178,45 @@ public partial class Ak992LightingPanel : UserControl
         ModeChanged?.Invoke();
     }
 
+    /// <summary>
+    /// Win lock / Mac mode changed by the user. They travel in the same record as the lighting, so they use the same
+    /// debounced 01/06/02 write; only bytes 0x15 and 0x1B change (see <see cref="Ak992Lighting.WinLock"/>).
+    /// </summary>
+    private void System_Click(object sender, RoutedEventArgs e)
+    {
+        if (_loading || _lighting is not { } l) return;
+        // A click on a half-checked box gives false or true: from then on the byte is written with 0 or 1.
+        if (sender == WinLockBox) l.WinLock = WinLockBox.IsChecked;
+        else if (sender == MacModeBox) l.MacMode = MacModeBox.IsChecked;
+        else return;
+        _systemChanged = true;
+        _send.Kick();
+    }
+
+    private static string FlagText(bool? on) => on switch { true => L.T("sí", "on"), false => L.T("no", "off"), null => "?" };
+
+    /// <summary>Reads the experimental status record (0x1A) and shows its raw bytes. Failures are shown, never fatal.</summary>
+    private async void ReadStatus_Click(object sender, RoutedEventArgs e)
+    {
+        if (_device is not { } dev) return;
+        Ak992Status? status = null;
+        try
+        {
+            status = await Task.Run(dev.ReadStatus);
+            StatusHexText.Text = status.Hex;
+            StatusHexText.ToolTip = status.BatteryPercent is int pct
+                ? L.T($"Byte 4 = {pct}: posible batería en % (sin verificar)", $"Byte 4 = {pct}: possibly the battery in % (unverified)")
+                : L.T("Byte 4 fuera de 0-100: no parece un porcentaje", "Byte 4 outside 0-100: does not look like a percentage");
+        }
+        catch (Exception ex)
+        {
+            // The meaning (and support) of 0x1A is unverified: a refusal or a timeout is reported here, not as a lost device.
+            StatusHexText.Text = L.T("sin respuesta", "no answer");
+            StatusHexText.ToolTip = ex.Message;
+        }
+        StatusRead?.Invoke(status);
+    }
+
     /// <summary>Writes the record (the keyboard saves it in flash, so changes are debounced).</summary>
     private async Task Send()
     {
@@ -180,6 +227,8 @@ public partial class Ak992LightingPanel : UserControl
         {
             var copy = l.Clone();
             int profile = _profile;
+            bool system = _systemChanged;
+            _systemChanged = false;
             Ak992Lighting? stepOut = null;
             if (_reenterCustomMode && copy.Mode == Ak992Lighting.CustomColorsMode)
             {
@@ -192,7 +241,11 @@ public partial class Ak992LightingPanel : UserControl
                 if (stepOut is not null) dev.WriteLighting(profile, stepOut);
                 dev.WriteLighting(profile, copy);
             });
-            Message?.Invoke(L.T(L.T($"Luces: {Ak992Lighting.EffectName(copy.Mode)}, brillo {copy.Brightness}, velocidad {copy.Speed}.", $"Lighting: {Ak992Lighting.EffectName(copy.Mode)}, brightness {copy.Brightness}, speed {copy.Speed}."), $"Lighting: {Ak992Lighting.EffectName(copy.Mode)}, brightness {copy.Brightness}, speed {copy.Speed}."));
+            if (system)
+                Message?.Invoke(L.T($"Sistema: tecla Windows bloqueada {FlagText(copy.WinLock)}, modo Mac {FlagText(copy.MacMode)}.",
+                    $"System: Windows key locked {FlagText(copy.WinLock)}, Mac mode {FlagText(copy.MacMode)}."));
+            else
+                Message?.Invoke(L.T(L.T($"Luces: {Ak992Lighting.EffectName(copy.Mode)}, brillo {copy.Brightness}, velocidad {copy.Speed}.", $"Lighting: {Ak992Lighting.EffectName(copy.Mode)}, brightness {copy.Brightness}, speed {copy.Speed}."), $"Lighting: {Ak992Lighting.EffectName(copy.Mode)}, brightness {copy.Brightness}, speed {copy.Speed}."));
         }
         catch (Exception ex) when (ex is IOException or TimeoutException or ObjectDisposedException or AggregateException)
         {

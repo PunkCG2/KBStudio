@@ -24,12 +24,20 @@ public static class Ak992Protocol
     public const byte CmdReadLedIndex = 0x1B;
 
     /// <summary>
+    /// 6-byte status record (official app: <c>FUN_0047d2f0</c>, offset 0). Read only: <see cref="BuildPacket"/> refuses it with
+    /// data, another offset or another length. Meaning unverified (the app passes reply byte 12 to its UI, probably the battery).
+    /// </summary>
+    public const byte CmdReadStatus = 0x1A;
+    public const int StatusLength = 6;
+
+    /// <summary>
     /// Every command this app may send. 0x0D (factory reset), 0x17 and 0x1C (unknown) are deliberately absent:
     /// <see cref="BuildPacket"/> refuses anything not listed here.
     /// </summary>
     public static readonly IReadOnlySet<byte> AllowedCommands = new HashSet<byte>
     {
         CmdBegin, CmdEnd, CmdInfo, CmdReadLighting, CmdWriteLighting, CmdReadKeymap, CmdWriteKeymap, CmdReadCustomColors, CmdWriteCustomColors, CmdWriteMacros, CmdReadLedIndex,
+        CmdReadStatus,
     };
 
     public static ushort Checksum(ReadOnlySpan<byte> report)
@@ -46,6 +54,8 @@ public static class Ak992Protocol
         if (length < 0) length = data.Length;
         if (length > MaxBlock || data.Length > MaxBlock) throw new ArgumentOutOfRangeException(nameof(length));
         if (offset is < 0 or > 0xFFFF) throw new ArgumentOutOfRangeException(nameof(offset));
+        if (command == CmdReadStatus && (data.Length != 0 || offset != 0 || length != StatusLength))
+            throw new InvalidOperationException(L.T("El comando 0x1A solo se permite como lectura de 6 bytes en el offset 0.", "Command 0x1A is only allowed as a 6-byte read at offset 0."));
         var p = new byte[ReportSize];
         p[0] = ReportId;
         p[3] = command;

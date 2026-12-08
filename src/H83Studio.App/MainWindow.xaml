@@ -8,7 +8,11 @@
     <DockPanel>
         <!-- Status bar -->
         <Border DockPanel.Dock="Bottom" Padding="16,6">
-            <TextBlock x:Name="MessageText" Opacity="0.8" TextTrimming="CharacterEllipsis" />
+            <DockPanel>
+                <!-- AK992 battery (experimental command 0x1A), see MainWindow.Ak992Status.cs -->
+                <TextBlock x:Name="BatteryText" DockPanel.Dock="Right" Margin="16,0,0,0" Opacity="0.8" Visibility="Collapsed" />
+                <TextBlock x:Name="MessageText" Opacity="0.8" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
         </Border>
 
         <Grid>
