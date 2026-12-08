@@ -30,6 +30,12 @@
 #define IND_CUSTOM  1  // replace the red with the chosen colour
 #define IND_HIDDEN  2  // no indicator: the key keeps its own colour
 
+// Layer scheme modes (store field layer_mode). The store layout is unchanged from version 3.
+#define LAYER_OFF      0
+#define LAYER_COLOUR   1  // keys with a function on the held layer take that layer's colour
+#define LAYER_BY_TYPE  2  // add-on 3.2: they take a fixed colour by the kind of function (see key_type_hs)
+#define ADDON_FEATURES 0x01 // INFO byte 6: bit 0 = LAYER_BY_TYPE supported (3.1 leaves the byte as sent, 0)
+
 extern void eeprom_read_block(void *dst, const void *src_addr, size_t len);
 extern void eeprom_update_block(const void *buf, void *dst_addr, size_t len);
 extern void led_set_color(int index, uint8_t r, uint8_t g, uint8_t b);
@@ -67,7 +73,7 @@ typedef struct {
     uint8_t ind_caps[4];  // mode (IND_*), h, s, v
     uint8_t ind_space[4];
     // version 3: colour scheme while a layer above the base layer is active (Fn)
-    uint8_t layer_mode;           // 0 off, 1 on
+    uint8_t layer_mode;           // LAYER_OFF, LAYER_COLOUR (one colour per layer) or LAYER_BY_TYPE (add-on 3.2)
     uint8_t layer_dim;            // keys without a function on that layer: their colour x layer_dim/255 (0 = off)
     uint8_t layer_hsv[LAYERS][3]; // colour of the keys that do something on each layer
 } store_t;
@@ -123,7 +129,7 @@ static void load_once(void) {
             default_layers();
         }
     }
-    if (g_store.layer_mode > 1) g_store.layer_mode = 0;
+    if (g_store.layer_mode > LAYER_BY_TYPE) g_store.layer_mode = LAYER_OFF;
     if (g_store.ind_caps[0] > IND_HIDDEN) g_store.ind_caps[0] = IND_FACTORY;
     if (g_store.ind_space[0] > IND_HIDDEN) g_store.ind_space[0] = IND_FACTORY;
     g_loaded = 1;
@@ -205,8 +211,33 @@ static int overlay_layer(void) {
     return top > low ? top : -1;
 }
 
-// While Fn (or any layer above the base) is held: keys that do something on that layer take the layer colour,
-// the others are dimmed. Only this pass's LEDs are touched; the factory indicators still draw afterwards.
+// Lighting keys whose change cannot be seen while per-key colours are on (the add-on paints over the effect):
+// effect next/previous and direct effect choice, hue, saturation and speed. Toggle and brightness stay useful.
+static int hidden_by_per_key(uint16_t kc) {
+    return (kc >= 0x7821 && kc <= 0x7826)   // RGB_MOD, RGB_RMOD, RGB_HUI/HUD, RGB_SAI/SAD
+        || (kc >= 0x7829 && kc <= 0x783F)   // RGB_SPI/SPD and RGB_M_* (direct effect choice)
+        || (kc >= 0x7843 && kc <= 0x7848)   // RM_NEXT/PREV, RM_HUEU/HUED, RM_SATU/SATD
+        || (kc >= 0x784B && kc <= 0x784C);  // RM_SPDU/SPDD
+}
+
+// Fixed colour (hue, saturation) by the kind of function a keycode has; value comes from the global brightness.
+// Keycode ranges as in VIA protocol 12 (keycodes.json of the app).
+static void key_type_hs(uint16_t kc, uint8_t *h, uint8_t *s) {
+    *s = 255;
+    if (kc >= 0x00A5 && kc <= 0x00C2) *h = 85;                       // media and system (volume, play, screen brightness): green
+    else if (kc >= 0x00CD && kc <= 0x00DF) *h = 43;                  // mouse keys: yellow
+    else if ((kc >= 0x0100 && kc <= 0x3FFF) || (kc >= 0x52A0 && kc <= 0x52BF)) *h = 21; // shortcuts with mods, MT, OSM: orange
+    else if (kc >= 0x4000 && kc <= 0x52DF) *h = 128;                 // layer keys (LT, LM, TO, MO, DF, TG, OSL, TT): cyan
+    else if (kc >= 0x7700 && kc <= 0x777F) *h = 213;                 // macros: magenta
+    else if (kc >= 0x7800 && kc <= 0x78FF) *h = 191;                 // lighting: violet
+    else if (kc >= 0x7E00 && kc <= 0x7EFF) *h = 160;                 // factory keys (Bluetooth, 2.4G, battery): blue
+    else if (kc >= 0x7C00 && kc <= 0x7C03) *h = 0;                   // bootloader, reboot, debug, clear EEPROM: red
+    else { *h = 0; *s = 0; }                                         // everything else (letters, F keys, navigation): white
+}
+
+// While Fn (or any layer above the base) is held: keys that do something on that layer take the layer colour
+// (LAYER_COLOUR) or a colour by their kind of function (LAYER_BY_TYPE), the others are dimmed. Only this pass's
+// LEDs are touched; the factory indicators still draw afterwards.
 static void paint_layer(int layer, uint8_t first, uint8_t last) {
     uint8_t global_v = rgb_matrix_config_addr[3];
     uint8_t r, g, b, cur[3];
@@ -220,7 +251,16 @@ static void paint_layer(int layer, uint8_t first, uint8_t last) {
             uint8_t led = led_matrix_addr[row * COLS + col];
             if (led == NO_LED || led < first || led >= last) continue;
             uint16_t kc = dynamic_keymap_get_keycode((uint8_t)layer, row, col);
-            if (kc > 1) led_set_color(led, r, g, b); // 0 = KC_NO, 1 = KC_TRNS: no function of its own on this layer
+            if (kc <= 1) continue;                                   // 0 = KC_NO, 1 = KC_TRNS: no function of its own
+            if (g_store.enabled && hidden_by_per_key(kc)) continue;  // does nothing visible: shown like a key without one
+            if (g_store.layer_mode == LAYER_BY_TYPE) {
+                uint8_t h, s, tr, tg, tb;
+                key_type_hs(kc, &h, &s);
+                hsv_to_rgb(h, s, global_v, &tr, &tg, &tb);
+                led_set_color(led, tr, tg, tb);
+            } else {
+                led_set_color(led, r, g, b);
+            }
         }
 }
 
@@ -290,14 +330,14 @@ void h83_paint(void *params) {
 }
 
 // Protocol on VIA custom channel 0 (same layout as the H83 Studio firmware, plus ENABLE):
-//   get 0x01 INFO   -> [STORE_VERSION, LED count, enabled, kind 'F' (factory patch), macro bytes hi, lo]
+//   get 0x01 INFO   -> [STORE_VERSION, LED count, enabled, kind 'F' (factory patch), macro bytes hi, lo, features]
 //   get 0x02 COLORS [start, count<=9] -> [start, count, h,s,v ...]
 //   set 0x02 COLORS [start, count<=9, h,s,v ...]   (live)
 //   set 0x03 FILL   [h, s, v]                       (live)
 //   set 0x04 ENABLE [0|1]                           (live)
 //   get/set 0x05 REACTION [mode 0-3, h, s, speed]   (live)
 //   get/set 0x06 INDICATORS [caps mode,h,s,v, space mode,h,s,v]  (live; mode 0 factory red, 1 colour, 2 hidden)
-//   get/set 0x07 LAYERS [mode, dim, h,s,v x 4 layers]          (live)
+//   get/set 0x07 LAYERS [mode 0-2, dim, h,s,v x 4 layers]      (live; mode 2 = colour by type, add-on 3.2)
 //   get 0x08 STATE  -> [layer_state, default_layer_state]     (Win/Mac switch and held layers)
 //   get 0x7E PEEK [address (4 bytes, little endian), count] -> [.., count, bytes]  (SRAM only; only with -DH83_DIAG)
 //   set 0x7F BOOTLOADER ['B','O','O','T']
@@ -336,6 +376,7 @@ void h83_via(uint8_t *data, uint8_t length) {
         if (value == PK_INFO && room >= 6) {
             d[0] = STORE_VERSION; d[1] = LED_COUNT; d[2] = g_store.enabled; d[3] = 'F';
             d[4] = (uint8_t)(MACRO_BYTES >> 8); d[5] = (uint8_t)(MACRO_BYTES & 0xFF);
+            if (room >= 7) d[6] = ADDON_FEATURES;
             return;
         }
         if (value == PK_REACTION && room >= 4) {
@@ -414,7 +455,7 @@ void h83_via(uint8_t *data, uint8_t length) {
             return;
         }
         if (value == PK_LAYERS && room >= 2 + LAYERS * 3) {
-            if (d[0] > 1) { data[0] = ID_UNHANDLED; return; }
+            if (d[0] > LAYER_BY_TYPE) { data[0] = ID_UNHANDLED; return; }
             g_store.layer_mode = d[0]; g_store.layer_dim = d[1];
             for (int i = 0; i < LAYERS * 3; i++) g_store.layer_hsv[i / 3][i % 3] = d[2 + i];
             return;

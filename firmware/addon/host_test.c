@@ -71,6 +71,7 @@ int main(void) {
     uint8_t out[32];
     via(0x08, 0x01, NULL, 0, out);
     CHECK(out[0] == 0x08 && out[3] == 3 && out[4] == 92 && out[5] == 0 && out[6] == 'F' && (out[7] << 8 | out[8]) == 914, "INFO: version 3, 92 LEDs, off, factory kind, 914 macro bytes");
+    CHECK(out[9] == 0x01, "INFO: features byte reports the colour-by-type layer scheme (3.2)");
 
     frame();
     CHECK(set_calls == 0 && indicator_calls == 5, "disabled: paints nothing, indicators still run every pass");
@@ -193,11 +194,53 @@ int main(void) {
     CHECK(leds[1][2] > 240 || leds[1][0] < 250, "Mac Fn (layer 3, empty keymap): keys dimmed, no crash");
     CHECK(leds[1][2] < 140, "Mac Fn: unassigned keys dimmed");
     layer_state_addr[0] = 0; default_layer_state_addr[0] = 0x01;
-    uint8_t badl[14] = {2};
+    uint8_t badl[14] = {3};
     via(0x07, 0x07, badl, sizeof badl, out);
     CHECK(out[0] == 0xFF, "LAYERS invalid mode rejected");
     via(0x08, 0x07, NULL, 0, out);
     CHECK(out[3] == 1 && out[4] == 128 && out[8] == 85, "LAYERS round trip");
+
+    // Colour by type (mode 2, add-on 3.2). Row 2 of the fake matrix: column c -> LED 29 + c.
+    keymap[1][2][1] = 0x7821; // RGB_MOD: invisible while per-key colours are on
+    keymap[1][2][2] = 0x7827; // RGB_VAI: lighting, violet
+    keymap[1][2][3] = 0x5221; // MO(1): layer, cyan
+    keymap[1][2][4] = 0x7E00; // factory BT1: blue
+    keymap[1][2][5] = 0x7700; // macro 0: magenta
+    keymap[1][2][6] = 0x0204; // LSFT(KC_A): shortcut, orange
+    keymap[1][2][7] = 0x00D1; // KC_MS_BTN1: mouse, yellow
+    uint8_t bytype[14];
+    memcpy(bytype, layers, sizeof bytype);
+    bytype[0] = 2;
+    via(0x07, 0x07, bytype, sizeof bytype, out);
+    CHECK(out[0] == 0x07, "LAYERS mode 2 (by type) accepted");
+    via(0x08, 0x07, NULL, 0, out);
+    CHECK(out[3] == 2, "LAYERS mode 2 round trip");
+    layer_state_addr[0] = 0x02; frame();
+    CHECK(leds[0][0] == 255 && leds[0][1] == 0 && leds[0][2] == 0, "by type: QK_CLEAR_EEPROM red");
+    CHECK(leds[1][0] == 255 && leds[1][1] == 255 && leds[1][2] == 255, "by type: basic key (0xA1) white");
+    CHECK(leds[5][0] < 10 && leds[5][1] == 255 && leds[5][2] == 0, "by type: media key (0xA5) green");
+    CHECK(leds[31][0] == 114 && leds[31][1] == 0 && leds[31][2] == 255, "by type: RGB_VAI violet even with per-key on");
+    CHECK(leds[32][0] == 0 && leds[32][1] == 255 && leds[32][2] > 240, "by type: MO(1) cyan");
+    CHECK(leds[33][0] == 0 && leds[33][2] == 255 && leds[33][1] < 100, "by type: factory BT1 blue");
+    CHECK(leds[34][0] > 240 && leds[34][1] == 0 && leds[34][2] == 255, "by type: macro magenta");
+    CHECK(leds[35][0] == 255 && leds[35][1] > 100 && leds[35][1] < 150 && leds[35][2] == 0, "by type: LSFT(KC_A) orange");
+    CHECK(leds[36][0] > 240 && leds[36][1] == 255 && leds[36][2] == 0, "by type: mouse button yellow");
+    uint8_t as_mod[3] = {leds[30][0], leds[30][1], leds[30][2]};
+    keymap[1][2][1] = 1; frame();
+    CHECK(leds[30][0] == as_mod[0] && leds[30][1] == as_mod[1] && leds[30][2] == as_mod[2], "by type: RGB_MOD with per-key on shown like a key without function");
+    keymap[1][2][1] = 0x7821;
+    rgb_matrix_config_addr[3] = 128; frame();
+    CHECK(leds[1][0] == 128 && leds[1][1] == 128 && leds[1][2] == 128, "by type: follows the global brightness");
+    rgb_matrix_config_addr[3] = 255;
+    layers[0] = 1; via(0x07, 0x07, layers, sizeof layers, out); frame();
+    CHECK(leds[31][1] > 240 && leds[31][0] < 10, "one colour per layer: RGB_VAI in the layer colour");
+    CHECK(leds[30][0] == as_mod[0] && leds[30][1] == as_mod[1] && leds[30][2] == as_mod[2], "one colour per layer: RGB_MOD with per-key on not highlighted");
+    uint8_t off[] = {0};
+    via(0x07, 0x04, off, 1, out); frame();
+    CHECK(leds[30][1] > 240 && leds[30][0] < 10, "per-key off: RGB_MOD highlighted again");
+    via(0x07, 0x04, on, 1, out);
+    for (int c = 1; c <= 7; c++) keymap[1][2][c] = 0;
+    layer_state_addr[0] = 0;
     uint8_t wave2[] = {3, 85, 255, 128};
     via(0x07, 0x05, wave2, 4, out);
 
